@@ -232,7 +232,7 @@ h1 em { font-weight: 500; }
 .neko { flex: none; align-self: flex-end; margin: 0 6px 0 auto; line-height: 0; filter: drop-shadow(0 6px 5px rgba(0,0,0,.45)); }
 .neko svg { width: 100%; height: auto; display: block; overflow: visible; }
 .room-note + .neko { margin-left: 18px; }
-.mk-wave { transform-box: view-box; transform-origin: 700px 690px; animation: mk-wave .9s ease-in-out infinite alternate; }
+.mk-wave { transform-box: view-box; transform-origin: 760px 722px; animation: mk-wave .9s ease-in-out infinite alternate; }
 @keyframes mk-wave { from { transform: scale(1, 1); } to { transform: scale(1.07, .6); } }
 @media (prefers-reduced-motion: reduce) { .mk-wave { animation: none; } }
 
@@ -780,7 +780,7 @@ h1 em { font-weight: 500; }
     });
 
     slots = new Array(books.length);
-    const BOOKEND = 20, plantW = Math.round(110 * u);
+    const BOOKEND = 20, plantW = Math.round(122 * u);
     parts.forEach((part) => {
       const ids = books.filter((b) => b.year === part.y).map((b) => b.i);
       // Pack rows left to right, oldest first. Some rows start with a few books lying in a pile,
@@ -884,15 +884,17 @@ h1 em { font-weight: 500; }
   }
 
   // Mookie (he's a seal-point Siamese) as a maneki-neko: the classic waving-cat figurine, flat painted colours. His raised paw waves.
-  const NEKO = '<svg viewBox="170 40 750 1010" aria-hidden="true">' +
+  const NEKO = '<svg viewBox="170 40 830 1010" aria-hidden="true">' +
     '<path d="M228 990 C228 975 245 968 270 968 L730 968 C755 968 772 975 772 990 L772 1022 C772 1034 760 1040 740 1040 L260 1040 C240 1040 228 1034 228 1022 Z" fill="#dcc7a5"/>' +
     '<path d="M300 520 C220 560 190 660 195 780 C198 880 210 960 240 1005 L760 1005 C795 960 810 880 812 780 C815 660 790 570 700 520 Z" fill="#ecdcc2"/>' +
     '<g class="mk-wave">' +
-    '<path d="M690 636 C745 626 805 636 845 656 C880 674 884 730 846 746 C804 760 742 746 700 734 Z" fill="#ecdcc2"/>' +
-    '<path d="M772 712 C768 600 760 420 758 300 C790 318 845 320 884 306 C882 420 876 600 868 712 C856 742 786 742 772 712 Z" fill="#ecdcc2"/>' +
+    '<path d="M752 676 C820 664 902 670 944 690 C976 706 978 764 938 778 C884 792 808 784 762 770 Z" fill="#ecdcc2"/>' +
+    '<path d="M880 764 C874 620 846 440 838 300 C870 318 925 320 964 306 C968 440 970 620 966 744 C952 786 892 788 880 764 Z" fill="#ecdcc2"/>' +
+    '<g transform="translate(80 0)">' +
     '<path d="M756 232 C754 198 788 178 826 178 C868 179 900 198 893 238 L885 314 C845 328 790 326 745 308 Z" fill="#3b2517"/>' +
     '<path d="M786 205 L792 278 M824 198 L826 284 M862 203 L857 278" stroke="#ecdcc2" stroke-width="7" stroke-linecap="round"/>' +
     '<g fill="#d9ad45"><circle cx="770" cy="298" r="6"/><circle cx="804" cy="304" r="6"/><circle cx="840" cy="304" r="6"/><circle cx="871" cy="297" r="6"/></g>' +
+    '</g>' +
     '</g>' +
     '<path d="M285 300 C270 220 272 120 300 72 C310 56 330 56 345 66 C400 100 450 140 480 160 Z" fill="#3b2517"/>' +
     '<path d="M683 300 C698 220 696 120 668 72 C658 56 638 56 623 66 C568 100 518 140 488 160 Z" fill="#3b2517"/>' +
