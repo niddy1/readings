@@ -287,7 +287,6 @@
       Object.keys(data).forEach((y) => data[y].forEach((b) => onShelf.set(String(b.id), b)));
 
       const adds = [], updates = [], inCsv = new Set();
-      const undated = [];
       for (const r of rows) {
         const id = (r[C.id] || '').trim();
         if (!/^\d+$/.test(id)) continue;
@@ -301,28 +300,29 @@
         }
         if (r[C.shelf] !== 'read') continue;
         const m = (r[C.read] || '').match(/^(\d{4})[\/-](\d{2})[\/-](\d{2})/);
-        if (!m) { if (Number((r[C.added] || '').slice(0, 4)) >= first) undated.push(cleanTitle(r[C.title] || '')); continue; }
-        const year = Number(m[1]);
-        if (year < first) continue;
+        // No Date Read on Goodreads: offered unticked, to shelve by ticking it and filling in Finished.
+        const year = m ? Number(m[1]) : 0;
+        if (m && year < first) continue;
         const author = cleanAuthor(r[C.author] || '');
         const pages = parseInt(r[C.pages], 10);
         adds.push({
-          id, year, author, rating, keep: true,
+          id, year, author, rating,
           csvTitle: r[C.title],
           title: cleanTitle(r[C.title] || ''),
           last: lastName(author),
-          finished: m[1] + '-' + m[2] + '-' + m[3],
+          finished: m ? m[1] + '-' + m[2] + '-' + m[3] : '',
+          undated: !m, keep: !!m,
           pages: pages > 0 ? pages : 0,
           isbn: C.isbn > -1 ? isbnOf(r[C.isbn]) : '', isbn13: C.isbn13 > -1 ? isbnOf(r[C.isbn13]) : '',
           covers: null, pick: null, cover: null, note: '',
         });
       }
       const missing = [...onShelf.values()].filter((b) => !inCsv.has(String(b.id))).map((b) => ({ id: String(b.id), title: b.title, year: b.year, remove: false }));
-      adds.sort((a, b) => a.finished.localeCompare(b.finished));
+      adds.sort((a, b) => (a.undated - b.undated) || a.finished.localeCompare(b.finished));
 
-      state = { adds, updates, missing, undated, first, years };
+      state = { adds, updates, missing, first, years };
       render();
-      adds.forEach((a) => lookUp(a));
+      adds.forEach((a) => { if (!a.undated) lookUp(a); });
     } catch (e) {
       status(e.message, 'err');
     }
@@ -330,7 +330,8 @@
 
   /* ---------- 2. show the plan ---------- */
   function render() {
-    const { adds, updates, missing, undated, first, years } = state;
+    const { updates, missing, first, years } = state;
+    const adds = state.adds.filter((a) => !a.undated), undated = state.adds.filter((a) => a.undated);
     out.textContent = '';
     const newYears = [...new Set(adds.map((a) => a.year))].filter((y) => !years.includes(y));
     let line = adds.length ? adds.length + ' new book' + (adds.length > 1 ? 's' : '') + ' to shelve' : 'No new books';
@@ -342,6 +343,13 @@
     }
 
     adds.forEach((a) => out.append(addRow(a)));
+    if (undated.length) {
+      const d = h('details', 'bd-list');
+      d.open = true;
+      d.append(h('summary', null, undated.length + ' on your read shelf with no Date Read on Goodreads (tick one and fill in Finished to shelve it)'));
+      undated.forEach((a) => d.append(addRow(a)));
+      out.append(d);
+    }
 
     if (updates.length) {
       const d = h('details', 'bd-list'); d.open = true;
@@ -364,7 +372,6 @@
       d.append(ul);
       out.append(d);
     }
-    if (undated.length) status('Left out, no Date Read on Goodreads: ' + undated.join(', ') + '. Set the date there to shelve ' + (undated.length > 1 ? 'them' : 'it') + '.', 'muted');
     syncGo();
   }
 
@@ -385,7 +392,12 @@
 
     const f = h('div', 'bd-fields');
     const keep = h('label', 'bd-keep'), kcb = h('input'); kcb.type = 'checkbox'; kcb.checked = a.keep;
-    kcb.addEventListener('change', () => { a.keep = kcb.checked; row.classList.toggle('off', !a.keep); syncGo(); });
+    kcb.addEventListener('change', () => {
+      a.keep = kcb.checked; row.classList.toggle('off', !a.keep);
+      if (a.keep && a.covers === null && !a.looking) { a.looking = true; lookUp(a); }
+      if (a.keep && !a.finished) row.querySelector('.bd-f-finished input').focus();
+      syncGo();
+    });
     keep.append(kcb, document.createTextNode(' Shelve it'));
     const field = (label, key, type, attrs) => {
       const l = h('label', 'bd-f bd-f-' + key);
@@ -414,7 +426,7 @@
       field('Rating', 'rating', 'number', { min: 0, max: 5, step: 0.25 }),
     );
     if (a.csvTitle && cleanTitle(a.csvTitle) !== a.csvTitle.replace(/\s+/g, ' ').trim()) f.append(h('p', 'bd-small', 'Goodreads title: ' + a.csvTitle));
-    f.append(h('p', 'bd-small', 'A finished date on the 1st shows as just the month on the shelf.'));
+    f.append(h('p', 'bd-small', a.undated ? 'No Date Read on Goodreads: fill in when you finished it (from ' + state.first + ' on). The 1st shows as just the month.' : 'A finished date on the 1st shows as just the month on the shelf.'));
     f.append(h('p', 'bd-note bd-covernote'));
     row.append(coverCol, f);
     paint(a);
@@ -426,7 +438,7 @@
     const cv = row.querySelector('.bd-cover');
     cv.textContent = '';
     if (a.cover) { const im = h('img'); im.src = a.cover.url; im.alt = ''; cv.append(im); }
-    else cv.append(h('span', null, a.covers === null ? 'Looking for a cover…' : 'No cover\n(click to choose one)'));
+    else cv.append(h('span', null, a.covers === null ? (a.undated && !a.looking ? 'Tick to look\nfor a cover' : 'Looking for a cover…') : 'No cover\n(click to choose one)'));
     const strip = row.querySelector('.bd-strip');
     strip.textContent = '';
     (a.covers || []).forEach((c, k) => {
@@ -492,9 +504,10 @@
   function syncGo() {
     const w = work();
     const bad = w && w.adds.find((a) => !a.title || !a.author || !a.last || !/^\d{4}-\d{2}-\d{2}$/.test(a.finished) || a.year < state.first);
+    const why = bad && (!/^\d{4}-\d{2}-\d{2}$/.test(bad.finished) ? 'Add a Finished date for ' : bad.year < state.first ? 'Finished must be ' + state.first + ' or later: ' : 'Fill in ');
     const n = w ? w.adds.length + w.updates.length + w.removes.length : 0;
     goBtn.disabled = saving || !n || !!bad || !store.get();
-    goBtn.textContent = !store.get() && n ? 'Connect GitHub to save' : bad ? 'Fix ' + (bad.title || 'a book') + ' first' : 'Shelve and save';
+    goBtn.textContent = !store.get() && n ? 'Connect GitHub to save' : bad ? why + (bad.title || 'a book') : 'Shelve and save';
   }
 
   /* ---------- 3. commit index.html + covers ---------- */
