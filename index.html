@@ -361,8 +361,10 @@ h1 em { font-weight: 500; }
 .sl-lib { margin: 0; font: 600 12px / 1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--stamp); }
 .slipcard h2 { margin: 6px 0 4px; font: 700 32px / 1.05 var(--font-display); color: #1a1712; }
 .sl-who { margin: 0; font: 15px / 1.4 var(--font-type); }
-.sl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px 18px; margin: 16px 0 18px; padding: 0 0 16px; border-bottom: 1px solid rgba(0,0,0,.2); }
+.sl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 16px 0 18px; padding: 0 0 16px; border-bottom: 1px solid rgba(0,0,0,.2); }
 .sl-stats div { min-width: 0; }
+.sl-stats .wide { grid-column: span 2; }
+.sl-stats .nw { white-space: nowrap; }
 .sl-stats dt { font: 600 11px / 1.2 Oswald, "Arial Narrow", sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: .65; }
 .sl-stats dd { margin: 3px 0 0; font: 15px / 1.35 var(--font-type); }
 .sl-stats dd b { font: 700 22px / 1.1 var(--font-display); }
@@ -831,7 +833,7 @@ h1 em { font-weight: 500; }
         let left = usable - r.used;
         const last = ri === rows.length - 1;
         const now = new Date();
-        const wantNote = last && part.y === YEAR && now.getFullYear() === YEAR && left > 150;
+        const wantNote = false; // the "Room for more" note was removed (Ian, 30 Nov 2026)
         const hasPlant = last && left > (wantNote ? 150 + plantW + 24 : plantW + 24);
 
         // The last book leans over into the gap, resting on its neighbour.
@@ -1127,16 +1129,17 @@ h1 em { font-weight: 500; }
     });
     const top = list.slice().sort((a, b) => counts[b.author] - counts[a.author])[0];
     const busy = Object.keys(months).sort((a, b) => months[b] - months[a] || a - b)[0];
-    const stat = (k, v) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>";
+    const stat = (k, v, wide) => "<div" + (wide ? ' class="wide"' : "") + "><dt>" + k + "</dt><dd>" + v + "</dd></div>";
+    const nw = (s) => '<span class="nw">' + s + "</span>";
     let html =
       stat("Borrowed", "<b>" + list.length + "</b> books") +
       stat("Pages", "<b>" + pages.toLocaleString("en-US") + "</b>") +
       (rated.length ? stat("Average rating", "<b>" + (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(1) + "</b> ★") : "") +
       (withPages.length ? stat("Average length", "<b>" + Math.round(pages / list.length) + "</b> p.") : "") +
-      (byLen.length ? stat("Longest", esc(byLen[0].short) + " (" + byLen[0].pages + " p.)") : "") +
-      (byLen.length > 1 ? stat("Shortest", esc(byLen[byLen.length - 1].short) + " (" + byLen[byLen.length - 1].pages + " p.)") : "") +
-      (top ? stat("Most borrowed", esc(filed(top)) + " (" + counts[top.author] + ")") : "") +
-      (busy !== undefined ? stat("Busiest month", new Date(y, Number(busy), 1).toLocaleDateString("en-GB", { month: "long" }) + " (" + months[busy] + ")") : "");
+      (byLen.length ? stat("Longest", esc(byLen[0].short) + " " + nw("(" + byLen[0].pages + " p.)"), true) : "") +
+      (byLen.length > 1 ? stat("Shortest", esc(byLen[byLen.length - 1].short) + " " + nw("(" + byLen[byLen.length - 1].pages + " p.)"), true) : "") +
+      (top ? stat("Most borrowed", nw(esc(filed(top)) + " (" + counts[top.author] + ")"), true) : "") +
+      (busy !== undefined ? stat("Busiest month", nw(new Date(y, Number(busy), 1).toLocaleDateString("en-GB", { month: "long" }) + " (" + months[busy] + ")"), true) : "");
     $("#sStats").innerHTML = html;
     $("#sWho").textContent = "Andreu, Ian. · " + y;
     $("#sRows").innerHTML = list.map((b) => {
