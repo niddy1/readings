@@ -47,7 +47,6 @@
 
   /* ---------- small helpers ---------- */
   const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const fmt = (iso) => { const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', iso.slice(8) === '01' ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
   const stars = (r) => (r ? String(r) + '★' : 'unrated');
 
   function parseCSV(text) {
@@ -310,7 +309,7 @@
           csvTitle: r[C.title],
           title: cleanTitle(r[C.title] || ''),
           last: lastName(author),
-          finished: m ? m[1] + '-' + m[2] + '-' + m[3] : '',
+          finished: m ? m[1] + '-' + m[2] + '-01' : '', // Ian files books by month: the 1st shows as just the month
           undated: !m, keep: !!m,
           pages: pages > 0 ? pages : 0,
           isbn: C.isbn > -1 ? isbnOf(r[C.isbn]) : '', isbn13: C.isbn13 > -1 ? isbnOf(r[C.isbn13]) : '',
@@ -375,6 +374,31 @@
     syncGo();
   }
 
+  // Finished: a month and a year (saved as the 1st of the month).
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function monthField(a) {
+    const l = h('div', 'bd-f bd-f-finished');
+    l.append(h('span', null, 'Finished'));
+    const wrap = h('div', 'bd-month');
+    const mo = h('select'), yr = h('select');
+    mo.setAttribute('aria-label', 'Month finished'); yr.setAttribute('aria-label', 'Year finished');
+    const opt = (sel, v, t) => { const o = h('option', null, t); o.value = v; sel.append(o); };
+    opt(mo, '', 'Month'); MONTHS.forEach((n, k) => opt(mo, String(k + 1).padStart(2, '0'), n));
+    opt(yr, '', 'Year');
+    const last = Math.max(new Date().getFullYear(), Math.max.apply(null, state.years), a.year || 0);
+    for (let y = last; y >= state.first; y--) opt(yr, String(y), String(y));
+    if (a.finished) { mo.value = a.finished.slice(5, 7); yr.value = a.finished.slice(0, 4); }
+    const sync = () => {
+      a.finished = mo.value && yr.value ? yr.value + '-' + mo.value + '-01' : '';
+      a.year = yr.value ? Number(yr.value) : 0;
+      syncGo();
+    };
+    mo.addEventListener('change', sync); yr.addEventListener('change', sync);
+    wrap.append(mo, yr);
+    l.append(wrap);
+    return l;
+  }
+
   function addRow(a) {
     const row = h('section', 'bd-book');
     a.el = row;
@@ -395,7 +419,7 @@
     kcb.addEventListener('change', () => {
       a.keep = kcb.checked; row.classList.toggle('off', !a.keep);
       if (a.keep && a.covers === null && !a.looking) { a.looking = true; lookUp(a); }
-      if (a.keep && !a.finished) row.querySelector('.bd-f-finished input').focus();
+      if (a.keep && !a.finished) row.querySelector('.bd-f-finished select').focus();
       syncGo();
     });
     keep.append(kcb, document.createTextNode(' Shelve it'));
@@ -405,7 +429,6 @@
       Object.assign(i, attrs || {});
       i.addEventListener('input', () => {
         a[key] = type === 'number' ? Number(i.value) || 0 : i.value.trim();
-        if (key === 'finished' && /^\d{4}-\d{2}-\d{2}$/.test(a.finished)) { a.year = Number(a.finished.slice(0, 4)); }
         if (key === 'author' && !a.lastEdited) { a.last = lastName(a.author); row.querySelector('.bd-f-last input').value = a.last; }
         if (key === 'last') a.lastEdited = true;
         syncGo();
@@ -421,12 +444,12 @@
       field('Title', 'title'),
       field('Author', 'author'),
       field('Name on the spine', 'last'),
-      field('Finished', 'finished', 'date'),
+      monthField(a),
       field('Pages', 'pages', 'number', { min: 0, step: 1 }),
       field('Rating', 'rating', 'number', { min: 0, max: 5, step: 0.25 }),
     );
     if (a.csvTitle && cleanTitle(a.csvTitle) !== a.csvTitle.replace(/\s+/g, ' ').trim()) f.append(h('p', 'bd-small', 'Goodreads title: ' + a.csvTitle));
-    f.append(h('p', 'bd-small', a.undated ? 'No Date Read on Goodreads: fill in when you finished it (from ' + state.first + ' on). The 1st shows as just the month.' : 'A finished date on the 1st shows as just the month on the shelf.'));
+    if (a.undated) f.append(h('p', 'bd-small', 'No Date Read on Goodreads: pick the month you finished it.'));
     f.append(h('p', 'bd-note bd-covernote'));
     row.append(coverCol, f);
     paint(a);
@@ -504,7 +527,7 @@
   function syncGo() {
     const w = work();
     const bad = w && w.adds.find((a) => !a.title || !a.author || !a.last || !/^\d{4}-\d{2}-\d{2}$/.test(a.finished) || a.year < state.first);
-    const why = bad && (!/^\d{4}-\d{2}-\d{2}$/.test(bad.finished) ? 'Add a Finished date for ' : bad.year < state.first ? 'Finished must be ' + state.first + ' or later: ' : 'Fill in ');
+    const why = bad && (!/^\d{4}-\d{2}-\d{2}$/.test(bad.finished) ? 'Pick the month you finished ' : bad.year < state.first ? 'Finished must be ' + state.first + ' or later: ' : 'Fill in ');
     const n = w ? w.adds.length + w.updates.length + w.removes.length : 0;
     goBtn.disabled = saving || !n || !!bad || !store.get();
     goBtn.textContent = !store.get() && n ? 'Connect GitHub to save' : bad ? why + (bad.title || 'a book') : 'Shelve and save';
@@ -676,6 +699,8 @@ html.bd-lock { overflow: hidden; }
 .bd-f { display: flex; flex-direction: column; gap: 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .95; }
 .bd-f-author, .bd-f-last { grid-column: span 3; }
 .bd-f-finished, .bd-f-pages, .bd-f-rating { grid-column: span 2; }
+.bd-month { display: flex; gap: 4px; }
+.bd-month select { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 4px; border: 1px solid rgba(0,0,0,.25); border-radius: 3px; background: #fffdf6; color: var(--paper-ink); font: 15px var(--font-type); letter-spacing: 0; text-transform: none; }
 .bd-f input { min-height: 34px; padding: 0 8px; border: 1px solid rgba(0,0,0,.25); border-radius: 3px; background: #fffdf6; color: var(--paper-ink); font: 15px var(--font-type); letter-spacing: 0; text-transform: none; min-width: 0; }
 .bd-list { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(0,0,0,.16); border-radius: 4px; background: #fbf6e8; }
 .bd-list summary { cursor: pointer; font-weight: 700; }
