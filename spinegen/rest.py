@@ -648,10 +648,48 @@ add(2956, ('solid', (14, 14, 13)), [
     Hh([T('PENGUIN', 'her', 11, WHT, track=0.3), T('CLASSICS', 'her', 11, WHT, track=0.3)], gap=6), Gap(12)], top=0, fin=PBO)
 
 JY, JT = (243, 170, 26), (62, 150, 158)
-add(173754979, ('solid', (10, 9, 8)), [
-    Gap(20), Hh([T('A NOVEL', 'hcnb', 12, JY, track=0.4)]), Gap(30),
-    V(T('JAMES', 'hcnb', 150, JY, track=0.02, squeeze=0.8)), Gap(30), Rule(JT, 2.5, 22), Gap(30),
-    V(T('PERCIVAL EVERETT', 'hcnb', 50, WHT, track=0.06)), Flex(),
+
+
+def lift(cover, box, test, color, across, left=None, full=None, sharp=7):
+    """Lift lettering off the cover by colour and set it reading down the spine (its top to the right).
+    box: cover fractions (x0, y0, x1, y1); test(rgb array) -> 0/1 mask; across: spine px the box's height
+    becomes; left: spine x of the box's bottom edge (None = centred). Upscaled as a soft mask, then
+    re-thresholded, so the edges come out clean rather than blocky."""
+    c = np.asarray(Image.open(B + cover).convert('RGB')).astype(np.float32)
+    ch, cw = c.shape[:2]
+    x0, y0, x1, y1 = int(box[0] * cw), int(box[1] * ch), int(box[2] * cw), int(box[3] * ch)
+    m = test(c[y0:y1, x0:x1]).astype(np.float32)
+    m = np.rot90(m, k=-1)  # clockwise: the cover's top goes to the spine's right
+    k = across * S / m.shape[1]
+    big = cv2.resize(m, (int(round(m.shape[1] * k)), int(round(m.shape[0] * k))), interpolation=cv2.INTER_CUBIC)
+    big = cv2.GaussianBlur(big, (0, 0), max(0.8, k * 0.35))
+    big = np.clip((big - 0.5) * sharp + 0.5, 0, 1)
+    length = big.shape[0] / S
+
+    def fn(im, W, yy, rng):
+        lx = (W - across) / 2 if left is None else left
+        layer = colorize(Image.fromarray((big * 255).astype(np.uint8)), color)
+        im.alpha_composite(layer.crop((0, 0, min(layer.width, int((W - lx) * S)), layer.height)), (int(lx * S), int(yy * S)))
+    return Fn(fn, length)
+
+
+def jyel(a):  # the J and AMES; above the letters keep only the J's stem (not the little A NOVEL beside it)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = (r > 150) & (g > 80) & (b < 110) & (r - b > 90)
+    h, w = m.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    return m & ~((yy < 0.405 * h / 0.722) & (xx < (0.38 - 0.09) / 0.79 * w))
+
+
+def jwht(a):
+    return (a.min(-1) > 150)
+
+
+add(173754979, ('solid', (8, 8, 7)), [
+    Gap(18), Hh([T('A NOVEL', 'hcnb', 12, JY, track=0.4)]), Gap(26),
+    lift('173754979-cover.jpg', (.09, 0, .88, .722), jyel, JY, across=345, left=14), Gap(34),
+    Rule(JT, 2.5, 22), Gap(30),
+    lift('173754979-cover.jpg', (.13, .742, .87, .812), jwht, WHT, across=46), Flex(),
     tiny('DOUBLEDAY', JT, 'hcnb', 14, 0.2), Gap(14)], fin=HC)
 
 
