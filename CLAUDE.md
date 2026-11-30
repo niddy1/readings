@@ -19,7 +19,7 @@ A book with no `spine` falls back to the page's generated coloured spine. Every 
 There are three kinds of spine file in `books/`:
 
 - `<name>-spine.jpg` with a short name (`aoi`, `woosters`, ...): real photographs. Leave these alone.
-- `<id>-spine-b.jpg`: 76 designed spines, made in November 2026 by the scripts in `spinegen/`. These are what `index.html` uses for those books.
+- `<id>-spine-b.jpg`: 81 designed spines, made in November 2026 by the scripts in `spinegen/`. These are what `index.html` uses for those books.
 - Ian replaced the covers of Demon Copperhead, Summer Lightning and The Shipping News and asked for designed spines to match, and for Football's spine to be redone. Their old spine files (`dc-spine.jpg`, `sl-spine.jpg`, `ship-spine.jpg`, `football-spine.jpg`) are still in `books/` but unused.
 - `<id>-spine.jpg` with a numeric id (8 files): an earlier generated attempt from `tools/`. No longer referenced by `index.html`. `tools/` is superseded by `spinegen/`.
 
@@ -30,7 +30,7 @@ They are original designs matched to each cover's colours, type and feel, not co
 - `spinegen/lib.py`: text rendering, and `finish()`, which adds paper grain, spine-curve lighting, paperback creases and edge wear, then saves the JPEG. Wear is randomised per book (seeded by id) so no two spines share a pattern; do not add any shading that is identical on every book.
 - `spinegen/eng.py`: layout engine. A spine is a background plus a top-to-bottom list of items (vertical text, horizontal text, cover crop, rule, gap, flex spacer). Text shrinks automatically to fit.
 - `spinegen/first8.py`: hand-built designs for Uncle Fred in the Springtime, Middlesex, The Goldfinch, The Hitchhiker's Guide, The Overstory, White Noise, Lonesome Dove, Mrs. Dalloway.
-- `spinegen/rest.py`: one spec per book for the other 61, including the shared template for the cream Wodehouse series (`ev(...)`). The last block ("added later") holds 8 more: Cathedral, Demon Copperhead, Sisters of a Halved Heart, The Stalker, Summer Lightning, The Clicking of Cuthbert (redone for its new green cloth cover), The Shipping News and Football. A spec can pass `cover='name-cover.jpg'` when the cover file isn't named by id. `stamp(...)` lifts gilt line-art off a cloth cover and re-inks it on the spine.
+- `spinegen/rest.py`: one spec per book for the other 61, including the shared template for the cream Wodehouse series (`ev(...)`). The last block ("added later") holds 8 more: Cathedral, Demon Copperhead, Sisters of a Halved Heart, The Stalker, Summer Lightning, The Clicking of Cuthbert (redone for its new green cloth cover), The Shipping News and Football. After it, a block for the five shelved through the book drop on 30 Nov 2026: The Talented Mr. Ripley (its Open Library cover is the German Diogenes edition, so the spine is Diogenes-style with the English title), There There, The Mambo Kings Play Songs of Love, The Adventures of Huckleberry Finn (Penguin Classics black) and James. A spec can pass `cover='name-cover.jpg'` when the cover file isn't named by id. `stamp(...)` lifts gilt line-art off a cloth cover and re-inks it on the spine.
 
 Run from the repo root; with no arguments each script renders everything, or pass keys/ids to render some:
 

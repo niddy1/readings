@@ -621,6 +621,40 @@ add(239522729, ('solid', (140, 33, 22)), [
     cover='football-cover.jpg', cloth=8, over=[frame(FG, 9, 2.0)], fin=dict(CLOTH, hinge=True))
 
 
+# ---------- added 30 Nov 2026 through the book drop
+# Ripley: the cover Open Library gave is the German Diogenes edition, so the spine is Diogenes-style
+# (white, black serif, a slip of the photo) with the English title.
+add(2247142, ('solid', (252, 251, 238)), [
+    Gap(16), Crop((.36, .11, .38), h=150, inset=14, border=BLK), Gap(30),
+    V([T('Patricia Highsmith', 'terb', 54, BLK, bold=1), T('The Talented Mr. Ripley', 'terbi', 54, BLK, bold=1)], gap=14), Flex(),
+    tiny('diogenes', BLK, 'terbi', 17, 0.02), Gap(14)], fin=dict(PB, gloss=.05))
+
+TTY = (255, 214, 38)
+add(36692478, ('solid', (250, 64, 10)), [
+    Gap(30), V(T('There There', 'pagbi', 84, TTY, shadow=((150, 24, 0), 2, 2))), Gap(36),
+    Hh([T('a novel', 'cho', 26, BLK, bold=1)]), Gap(30),
+    V(T('Tommy Orange', 'cho', 72, BLK, bold=2.2)), Flex(), tiny('KNOPF', BLK, 'herb', 14, 0.2), Gap(14)], fin=HC)
+
+MKY, MKP = (226, 198, 40), (196, 36, 112)
+add(294081, ('solid', MKY), [
+    Gap(14), V(T('OSCAR HIJUELOS', 'hcnb', 52, BLK, track=0.06)), Gap(30), Rule(BLK, 2, 18), Gap(28),
+    V([T('THE MAMBO KINGS', 'hcnb', 66, BLK, track=0.02, rough=0.6), T('PLAY SONGS OF LOVE', 'hcnb', 40, MKP, track=0.05)], gap=14), Flex(),
+    Crop((.78, .30, .62), h=230, border=BLK), Gap(28), tiny('HARPER PERENNIAL', BLK, 'hcnb', 13, 0.12), Gap(10)], fin=PB)
+
+HFO = (232, 112, 44)
+add(2956, ('solid', (14, 14, 13)), [
+    Crop((.42, .06, .44), h=300), Gap(40),
+    V([T('MARK TWAIN', 'herb', 40, HFO, track=0.16), T('The Adventures of Huckleberry Finn', 'teri', 50, WHT)], gap=18), Flex(),
+    Hh([T('PENGUIN', 'her', 11, WHT, track=0.3), T('CLASSICS', 'her', 11, WHT, track=0.3)], gap=6), Gap(12)], top=0, fin=PBO)
+
+JY, JT = (243, 170, 26), (62, 150, 158)
+add(173754979, ('solid', (10, 9, 8)), [
+    Gap(20), Hh([T('A NOVEL', 'hcnb', 12, JY, track=0.4)]), Gap(30),
+    V(T('JAMES', 'hcnb', 150, JY, track=0.02, squeeze=0.8)), Gap(30), Rule(JT, 2.5, 22), Gap(30),
+    V(T('PERCIVAL EVERETT', 'hcnb', 50, WHT, track=0.06)), Flex(),
+    tiny('DOUBLEDAY', JT, 'hcnb', 14, 0.2), Gap(14)], fin=HC)
+
+
 if __name__ == '__main__':
     only = sys.argv[1:]
     for k, sp in SPECS.items():
