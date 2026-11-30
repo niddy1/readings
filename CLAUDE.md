@@ -73,3 +73,9 @@ How it works (all in the `EDIT MODE` block of the script in `index.html`):
 ### Shelf shadow
 
 `.slot::after` in `index.html` draws a small contact shadow under each book. It has `z-index: -1` so it sits behind the book: without that it was painted over the spine and put an identical dark smudge on the bottom of every book (the spine is drawn slightly larger than its slot because of the 3D perspective, so moving the shadow down is not enough).
+
+## Library look and the pulled-out book (Nov 2026)
+
+- The page is styled as a library: a green reading-room wall (warm plaster in light mode), brass label holders for the month tags on each shelf, and a typed catalogue card per year (`headHTML()` in the script) with a red rubber stamp of the book count. The card text (pages, month span, most-read author) is worked out from `DATA`, so it needs no hand edits.
+- Taking a book off the shelf opens a full-screen viewer (`#viewer`): the room dims, a large copy of the book flies from its slot to the middle and turns to show its cover, and the book's catalogue card (`#card`) sits beside it with stars, page count, a "Finished" date stamp and Goodreads / Put back. The slot stays empty (`.slot.out`) until the book is put back. ← / → or the side arrows flip between books (across both years), Esc or clicking the dimmed room puts it back. Code: the "TAKING A BOOK OFF THE SHELF" block (`openBook`, `flipTo`, `closeBook`, `shelfPose`).
+- Edit mode's Change cover / Save controls live inside that card.

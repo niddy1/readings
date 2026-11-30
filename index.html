@@ -3,15 +3,16 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Karla:wght@400;600;700&family=Libre+Baskerville:wght@400;700&family=Oswald:wght@500;600&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Karla:wght@400;600;700&family=Libre+Baskerville:wght@400;700&family=Oswald:wght@500;600&family=Playfair+Display:wght@600;800&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 /* Layout: a wooden bookcase against a wall. Shelves are packed by script, oldest finished book top-left.
    Each book is a 3D box: spine faces the viewer, the front cover sits on its right edge and swings round when the book is picked up. */
 :root {
-  --wall: #c7d0d4;
-  --glow: rgba(255, 255, 255, 0.45);
-  --ink: #1d2a2e;
-  --muted: #465659;
+  --wall: #d9d6c4;
+  --stripe: rgba(70, 60, 30, 0.045);
+  --glow: rgba(255, 226, 160, 0.55);
+  --ink: #1d2a24;
+  --muted: #4c5a50;
   --wood-hi: #a7764a;
   --wood-mid: #85582f;
   --wood-lo: #5f3e20;
@@ -27,20 +28,29 @@
   --focus: #ffd98a;
   --font-display: "Bodoni Moda", "Didot", Georgia, serif;
   --font-ui: "Karla", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-type: "Special Elite", "Courier New", Courier, monospace;
+  --paper: #f4ecd6;
+  --paper-ink: #2b2720;
+  --paper-rule: rgba(70, 110, 160, 0.16);
+  --stamp: #b4302a;
+  --brass-hi: #ecd38c;
+  --brass: #b48d3e;
+  --brass-lo: #6d5020;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --wall: #0f1a1e;
-    --glow: rgba(255, 184, 100, 0.13);
+    --wall: #12211b;
+    --stripe: rgba(255, 240, 200, 0.022);
+    --glow: rgba(255, 190, 105, 0.17);
     --ink: #e8e3d8;
-    --muted: #9fabab;
+    --muted: #a3ae9f;
     --wood-hi: #6a4529;
     --wood-mid: #4c301a;
     --wood-lo: #301d0f;
     --back: #231710;
     --back-deep: #120b07;
     --room: #b3a080;
-    --card: #1b2226;
+    --card: #1b2622;
     --rule: rgba(255, 255, 255, 0.16);
     --accent: #e2ae55;
     --on-accent: #1c1305;
@@ -48,17 +58,18 @@
   }
 }
 :root[data-theme="dark"] {
-  --wall: #0f1a1e;
-  --glow: rgba(255, 184, 100, 0.13);
+  --wall: #12211b;
+  --stripe: rgba(255, 240, 200, 0.022);
+  --glow: rgba(255, 190, 105, 0.17);
   --ink: #e8e3d8;
-  --muted: #9fabab;
+  --muted: #a3ae9f;
   --wood-hi: #6a4529;
   --wood-mid: #4c301a;
   --wood-lo: #301d0f;
   --back: #231710;
   --back-deep: #120b07;
   --room: #b3a080;
-  --card: #1b2226;
+  --card: #1b2622;
   --rule: rgba(255, 255, 255, 0.16);
   --accent: #e2ae55;
   --on-accent: #1c1305;
@@ -68,7 +79,11 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: radial-gradient(900px 520px at 88% -8%, var(--glow), transparent 62%), var(--wall);
+  background:
+    radial-gradient(1000px 560px at 84% -10%, var(--glow), transparent 62%),
+    repeating-linear-gradient(90deg, var(--stripe) 0 22px, transparent 22px 44px, var(--stripe) 44px 46px, transparent 46px 68px),
+    var(--wall);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 16px;
@@ -78,18 +93,61 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   overflow-x: clip;
 }
-.wrap { max-width: 800px; margin-inline: auto; }
+.wrap { max-width: 1040px; margin-inline: auto; }
+html { scrollbar-gutter: stable; }
+html.locked { overflow: hidden; }
 
-/* Header */
-.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; }
+/* Header: a library catalogue card for each year, with a rubber stamp of the count. */
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; }
+.catcard {
+  position: relative; flex: 0 1 600px; display: grid; grid-template-columns: auto 1fr; gap: 0 22px;
+  padding: 18px 26px 30px 18px;
+  background:
+    linear-gradient(var(--stamp), var(--stamp)) 0 30px / 100% 1.5px no-repeat,
+    repeating-linear-gradient(transparent 0 25px, var(--paper-rule) 25px 26px) 0 30px / 100% calc(100% - 30px) no-repeat,
+    radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.35), transparent 60%),
+    var(--paper);
+  color: var(--paper-ink);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 18px 30px -14px rgba(0,0,0,.55), inset 0 0 40px rgba(140,110,50,.13);
+  transform: rotate(-.6deg);
+}
+.cc-call { padding-top: 32px; font: 15px / 26px var(--font-type); white-space: pre; color: var(--paper-ink); opacity: .85; }
+.cc-body { min-width: 0; padding-top: 32px; }
+.cc-typed { margin: 0; font: 15px / 26px var(--font-type); color: var(--paper-ink); }
+.cc-tr { opacity: .78; }
+.catcard h1, .catcard h2 { color: #1a1712; }
+.catcard h1 { margin: 6px 0 8px; }
+.cc-hole { position: absolute; left: 50%; bottom: 9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--wall); box-shadow: inset 0 2px 3px rgba(0,0,0,.45); }
+.stamp {
+  --rot: -7deg;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 10px 22px 8px; border: 4px double var(--stamp); border-radius: 6px;
+  color: var(--stamp); font: 600 15px / 1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .24em; text-transform: uppercase;
+  transform: rotate(var(--rot)); opacity: .9;
+  -webkit-mask: var(--ink-mask); mask: var(--ink-mask);
+}
+.stamp b { font-size: 64px; letter-spacing: 0; line-height: .95; font-weight: 600; }
+:root { --ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { .stamp { --stamp: #e0574c; } }
+:root[data-theme="dark"] .stamp { --stamp: #e0574c; }
+.yearhead .catcard { flex-basis: 480px; }
+.yearhead .stamp b { font-size: 48px; }
+@media (max-width: 560px) {
+  .catcard { padding: 14px 16px 30px 12px; gap: 0 12px; transform: none; }
+  .cc-call, .cc-typed { font-size: 13px; }
+  .head { position: relative; }
+  .stamp { position: absolute; z-index: 1; right: -4px; top: -16px; padding: 6px 12px 5px; font-size: 11px; }
+  .stamp b, .yearhead .stamp b { font-size: 32px; }
+}
 .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 .sample { margin-left: 10px; padding: 2px 8px; border: 1px dashed var(--muted); border-radius: 3px; letter-spacing: 0.12em; }
 h1 { margin: 4px 0 0; font: 700 clamp(44px, 9vw, 80px) / 0.95 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 h1 em { font-weight: 500; }
-.stats { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats { display: none; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stats b { font-size: 20px; letter-spacing: 0; color: var(--ink); font-family: var(--font-display); }
-.year + .year { margin-top: 84px; }
-.yearhead { margin-bottom: 22px; }
+.year + .year { margin-top: 96px; }
+.yearhead { margin-bottom: 28px; }
 .yearhead h2 { margin: 0; font: 700 clamp(34px, 6.5vw, 56px) / 1 var(--font-display); letter-spacing: -0.01em; }
 .yearhead h2 em { font-weight: 500; }
 .hint { margin: 14px 0 26px; max-width: 58ch; color: var(--muted); }
@@ -139,14 +197,20 @@ h1 em { font-weight: 500; }
   clip-path: polygon(1.5% 0, 98.5% 0, 100% 100%, 0 100%);
 }
 .tag {
-  position: absolute; left: 18px; top: 5px; height: 14px; padding: 0 8px;
-  background: var(--tag-bg); color: var(--tag-ink);
-  font: 700 9px / 14px var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase;
-  border-radius: 1px; box-shadow: 0 1px 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.12);
+  position: absolute; left: 18px; top: 3px; height: 18px; padding: 0 10px;
+  background: var(--paper); color: var(--paper-ink);
+  font: 11px / 18px var(--font-type); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  border-radius: 1px;
+  box-shadow: 0 0 0 2px var(--brass), 0 0 0 3px var(--brass-lo), 0 2px 3px 2px rgba(0,0,0,.45), inset 0 1px 2px rgba(0,0,0,.25);
 }
+.tag::before, .tag::after {
+  content: ""; position: absolute; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--brass-hi), var(--brass-lo));
+}
+.tag::before { left: -9px; } .tag::after { right: -9px; }
 .room-note {
   margin-left: auto; align-self: center; text-align: right;
-  font: italic 500 15px / 1.3 var(--font-display); color: var(--room);
+  font: 14px / 1.4 var(--font-type); color: var(--room);
 }
 
 /* Books */
@@ -156,8 +220,6 @@ h1 em { font-weight: 500; }
   background: radial-gradient(closest-side, rgba(0,0,0,.4), transparent);
   pointer-events: none; transition: opacity .3s;
 }
-.slot.open { z-index: 30; }
-.slot.open::after { opacity: 0; }
 .lift { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.8,.25,1); }
 .book { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3,.85,.3,1); }
 .face { position: absolute; left: calc(var(--t) / -2); top: calc(var(--h) / -2); margin: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
@@ -204,7 +266,6 @@ h1 em { font-weight: 500; }
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.22);
   pointer-events: none; cursor: pointer;
 }
-.slot.open .cover { pointer-events: auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.22), 0 22px 34px -8px rgba(0,0,0,.55); }
 .cover::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
@@ -242,27 +303,82 @@ h1 em { font-weight: 500; }
 @media (hover: hover) {
   .slot:not(.open):hover .lift { transform: translate3d(0, -6px, 26px); }
 }
-.slot.open .lift { transform: translate3d(var(--dx, 0px), -16px, var(--z, 170px)); }
-.slot.open .book { transform: rotateY(-90deg); transition-delay: .18s; }
-.slot.settling .lift { transition-delay: .3s; }
 
-/* Catalog card */
-.card {
-  position: fixed; z-index: 60;
-  left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  max-width: 600px; margin-inline: auto;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
-  padding: 14px 16px; background: var(--card); color: var(--ink);
-  border: 1px solid var(--rule); border-radius: 8px;
-  box-shadow: 0 18px 40px -12px rgba(0,0,0,.5);
+/* The pulled-out book: the room dims, the book flies off the shelf, turns to show its cover,
+   and its catalogue card sits beside it. */
+.viewer {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center; gap: 56px;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 84px max(24px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; overscroll-behavior: contain;
 }
-.card[hidden] { display: none; }
-.card-text { min-width: 0; flex: 1 1 240px; }
-.card-meta { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
-.card h2 { margin: 2px 0 0; font: 700 22px / 1.15 var(--font-display); text-wrap: balance; }
-.card-author { margin: 2px 0 0; color: var(--muted); }
-.card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.viewer[hidden] { display: none; }
+.v-dim { position: fixed; inset: 0; background: rgba(6, 12, 9, .8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity .4s; }
+.viewer.in .v-dim { opacity: 1; }
+.v-spot { position: relative; z-index: 1; flex: none; width: var(--w); height: var(--h); perspective: 1800px; }
+.v-lift { position: absolute; inset: 0; transform-style: preserve-3d; }
+.v-lift.fly { transition: transform .75s cubic-bezier(.3,.8,.25,1), opacity .3s; }
+.v-lift.back { transition: transform .6s cubic-bezier(.5,0,.3,1) .12s; }
+.v-spot .book { transition: transform .7s cubic-bezier(.3,.85,.3,1); }
+.v-spot .book.turn { transform: rotateY(-90deg); transition-delay: .2s; }
+.v-spot .book.now, .v-lift.now { transition: none; }
+.v-spot .spine { cursor: default; }
+.v-spot .cover { pointer-events: auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.22), 0 30px 50px -14px rgba(0,0,0,.75); }
+
+.viewer .card {
+  position: relative; z-index: 1; flex: 0 1 400px; align-self: center;
+  display: grid; grid-template-columns: auto 1fr; padding-bottom: 38px;
+  opacity: 0; transform: translateY(14px) rotate(.8deg);
+  transition: opacity .35s .35s, transform .5s cubic-bezier(.3,.8,.3,1) .35s;
+}
+.viewer.in .card { opacity: 1; transform: rotate(.8deg); }
+.viewer.out .card { transition-delay: 0s; opacity: 0; }
+.viewer.swap .card { transition: none; }
+.card h2 { margin: 4px 0 6px; font: 700 28px / 1.1 var(--font-display); text-wrap: balance; }
+.stars { margin: 6px 0 0; font-size: 26px; letter-spacing: .08em; line-height: 1; color: #b0842a; }
+.stars .off { color: rgba(43, 39, 32, .2); }
+.stars .none { font: 15px / 26px var(--font-type); letter-spacing: 0; color: var(--paper-ink); opacity: .7; }
+.due {
+  grid-column: 1 / -1; justify-self: end; margin: -6px 4px 14px 0;
+  display: inline-flex; flex-direction: column; align-items: center;
+  padding: 6px 12px 5px; border: 2px solid var(--stamp); border-radius: 4px;
+  color: var(--stamp); font: 600 18px / 1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  transform: rotate(-5deg); opacity: .85;
+  -webkit-mask: var(--ink-mask); mask: var(--ink-mask);
+}
+.due small { font-size: 9px; letter-spacing: .3em; margin-bottom: 3px; }
+.card-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cc-count { margin-left: auto; font: 13px var(--font-type); opacity: .7; }
+.card .btn { --accent: #7a4a12; --on-accent: #fff6e4; }
+.card .btn.ghost { color: var(--paper-ink); border-color: rgba(0,0,0,.25); }
+.card .card-edit { grid-column: 1 / -1; margin-top: 12px; border-top-color: rgba(0,0,0,.18); }
+.card .edit-status { color: var(--paper-ink); }
+.viewer .cc-hole { background: #2a2a24; }
+
+.v-nav {
+  position: fixed; z-index: 2; top: 50%; width: 52px; height: 52px; margin-top: -26px;
+  display: grid; place-items: center; border: 1px solid rgba(255,255,255,.22); border-radius: 50%;
+  background: rgba(0,0,0,.3); color: #f4ecd6; font: 34px / 1 var(--font-display); cursor: pointer;
+  opacity: 0; transition: opacity .3s .3s, background .15s;
+}
+.v-nav span { margin-top: -4px; }
+.viewer.in .v-nav { opacity: 1; }
+.viewer.out .v-nav { opacity: 0; transition-delay: 0s; }
+.v-nav:hover { background: rgba(255,255,255,.12); }
+.v-nav:disabled { visibility: hidden; }
+.v-nav:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.v-nav.prev { left: max(16px, env(safe-area-inset-left, 0px)); }
+.v-nav.next { right: max(16px, env(safe-area-inset-right, 0px)); }
+.slot.out { visibility: hidden; }
+.slot.out::after { opacity: 0; }
+
+@media (max-width: 759px) {
+  .viewer { flex-direction: column; justify-content: flex-start; gap: 26px; padding: 56px 16px 32px; }
+  .viewer .card { flex: none; width: 100%; max-width: 440px; }
+  .card h2 { font-size: 24px; }
+  .v-nav { top: max(8px, env(safe-area-inset-top, 0px)); width: 42px; height: 42px; margin-top: 0; font-size: 28px; }
+}
+
 .btn {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
   border: 1px solid var(--accent); border-radius: 6px;
@@ -279,11 +395,11 @@ h1 em { font-weight: 500; }
   .plinth { margin-inline: -12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lift, .book, .slot::after { transition-duration: .01s; transition-delay: 0s !important; }
+  .lift, .book, .slot::after, .v-lift, .viewer .card, .v-nav, .v-dim { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
 
 /* Edit mode (open the page with ?edit). Hidden from normal visitors. */
-.card-edit { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.card-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .card-edit[hidden], .card-edit [hidden], .editbar[hidden], .editbar [hidden] { display: none; }
 .edit-status { margin: 0; flex: 1 1 200px; font-size: 13px; color: var(--muted); }
 .edit-status.err { color: #b3261e; }
@@ -303,27 +419,29 @@ h1 em { font-weight: 500; }
 </style>
 
 <div class="wrap">
-  <header class="head">
-    <div>
-      <p class="eyebrow">Finished this year</p>
-      <h1>Read <em>in</em> 2026</h1>
-    </div>
-    <p class="stats" id="stats"></p>
-  </header>
+  <header class="head" id="head"></header>
   <p class="hint">Click a spine to take the book off the shelf. Click its cover to see the rating and reviews on Goodreads.</p>
 
   <main id="cases"></main>
 </div>
 
-<aside class="card" id="card" hidden aria-live="polite">
-  <div class="card-text">
-    <p class="card-meta" id="cMeta"></p>
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="v-dim" id="vDim"></div>
+  <button class="v-nav prev" id="vPrev" type="button" aria-label="Previous book"><span aria-hidden="true">‹</span></button>
+  <div class="v-spot" id="vSpot"></div>
+<aside class="card catcard" id="card">
+  <span class="cc-call" id="cCall"></span>
+  <div class="cc-body">
+    <p class="cc-typed" id="cAuthor"></p>
     <h2 id="cTitle"></h2>
-    <p class="card-author" id="cAuthor"></p>
+    <p class="cc-typed" id="cMeta"></p>
+    <p class="stars" id="cStars"></p>
   </div>
+  <div class="due" id="cDue" aria-hidden="true"></div>
   <div class="card-actions">
-    <a class="btn" id="cLink" target="_blank" rel="noopener noreferrer">View on Goodreads <span aria-hidden="true">&nbsp;↗</span></a>
+    <a class="btn" id="cLink" target="_blank" rel="noopener noreferrer">Goodreads <span aria-hidden="true">&nbsp;↗</span></a>
     <button class="btn ghost" id="cBack" type="button">Put back</button>
+    <span class="cc-count" id="cCount"></span>
   </div>
   <div class="card-edit" id="cEdit" hidden>
     <button class="btn ghost" id="eChange" type="button">Change cover…</button>
@@ -332,7 +450,10 @@ h1 em { font-weight: 500; }
     <input type="file" id="eFile" accept="image/jpeg,image/png,image/webp" hidden>
     <p class="edit-status" id="eStatus" role="status"></p>
   </div>
+  <i class="cc-hole" aria-hidden="true"></i>
 </aside>
+  <button class="v-nav next" id="vNext" type="button" aria-label="Next book"><span aria-hidden="true">›</span></button>
+</div>
 
 <div class="editbar" id="editbar" hidden>
   <div id="ebOn" hidden><b>Edit mode</b> · connected to GitHub <button class="btn ghost" id="ebForget" type="button">Disconnect</button></div>
@@ -410,12 +531,42 @@ h1 em { font-weight: 500; }
       });
     });
 
-  function statsHTML(y) {
+  // "P.G. Wodehouse" -> "Wodehouse, P.G." the way a catalogue card files it.
+  const filed = (b) => {
+    const rest = b.author.endsWith(b.last) ? b.author.slice(0, -b.last.length).trim() : "";
+    return rest ? b.last + ", " + rest : b.author;
+  };
+  const cutter = (b) => b.last.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
+  const monthAbbr = (d) => d.toLocaleDateString("en-GB", { month: "short" }).replace(/\.$/, "") + ".";
+
+  // The catalogue card at the top of each year, typed up like a library would file the year itself.
+  function headHTML(y, main) {
     const list = books.filter((b) => b.year === y);
     const pages = list.reduce((s, b) => s + (b.pages || 0), 0);
-    return "<b>" + list.length + "</b> books &nbsp;·&nbsp; <b>" + pages.toLocaleString("en-US") + "</b> pages";
+    const known = list.filter((b) => !b.undated).map((b) => b.date).sort((a, b) => a - b);
+    let span = String(y);
+    if (known.length) {
+      const m1 = monthAbbr(known[0]), m2 = monthAbbr(known[known.length - 1]);
+      span = (m1 === m2 ? m1 : m1 + "–" + m2) + " " + y;
+    }
+    const counts = {};
+    list.forEach((b) => { counts[b.author] = (counts[b.author] || 0) + 1; });
+    const top = list.slice().sort((a, b) => counts[b.author] - counts[a.author])[0];
+    const tracings = "1. Books and reading." + (top && counts[top.author] > 1 ? " 2. " + filed(top) + " (" + counts[top.author] + ")." : "");
+    const tag = main ? "h1" : "h2";
+    return '<div class="catcard">' +
+        '<span class="cc-call" aria-hidden="true">028.9\nAND\n' + y + "</span>" +
+        '<div class="cc-body">' +
+          '<p class="cc-typed">Andreu, Ian.</p>' +
+          "<" + tag + ">Read <em>in</em> " + y + "</" + tag + ">" +
+          '<p class="cc-typed">' + list.length + " v. ; " + pages.toLocaleString("en-US") + " p. — " + span + ".</p>" +
+          '<p class="cc-typed cc-tr">' + esc(tracings) + "</p>" +
+        "</div>" +
+        '<i class="cc-hole" aria-hidden="true"></i>' +
+      "</div>" +
+      '<p class="stamp" aria-label="' + list.length + ' books"><b>' + list.length + "</b>books</p>";
   }
-  $("#stats").innerHTML = statsHTML(YEARS[0]);
+  $("#head").innerHTML = headHTML(YEARS[0], true);
 
   function fitSpine(b, d) {
     const T = TYPE[b.type];
@@ -486,8 +637,7 @@ h1 em { font-weight: 500; }
   function mk(tag, cls) { const e = document.createElement(tag); e.className = cls; return e; }
 
   function layout() {
-    openIdx = -1;
-    card.hidden = true;
+    resetViewer();
     casesEl.textContent = "";
     lastW = casesEl.clientWidth;
 
@@ -495,7 +645,7 @@ h1 em { font-weight: 500; }
       const sec = mk("section", "year");
       if (yi > 0) {
         const hd = mk("div", "head yearhead");
-        hd.innerHTML = '<h2>Read <em>in</em> ' + y + '</h2><p class="stats">' + statsHTML(y) + "</p>";
+        hd.innerHTML = headHTML(y, false);
         sec.appendChild(hd);
       }
       const kase = mk("div", "case"), inside = mk("div", "inside"), plinth = mk("div", "plinth");
@@ -563,61 +713,176 @@ h1 em { font-weight: 500; }
     });
   }
 
-  function openBook(i) {
-    if (openIdx === i) return;
-    closeBook();
-    const s = slots[i], b = books[i], d = s._d;
-    const z = Math.round(170 + (1 - s._u) * 460);
-    const sc = P / (P - z);
-    const r = s.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const half = (d.w * sc) / 2;
-    const vw = document.documentElement.clientWidth;
-    const m = 8;
-    const target = Math.min(Math.max(cx, m + half), vw - m - half);
-    s.style.setProperty("--z", z + "px");
-    s.style.setProperty("--dx", (target - cx) / sc + "px");
-    s.classList.remove("settling");
-    s.classList.add("open");
-    s.closest(".row").classList.add("has-open");
-    s.querySelector(".spine").setAttribute("aria-expanded", "true");
-    const cover = s.querySelector(".cover");
-    cover.removeAttribute("aria-hidden");
-    cover.tabIndex = 0;
-    openIdx = i;
+  /* ------------------------------------------------------------------
+     TAKING A BOOK OFF THE SHELF
+     The shelf slot is left empty, and a big copy of the book flies from the
+     slot to the middle of the room, turning to show its cover, with the
+     catalogue card beside it. ← / → flip through the books, Esc puts it back.
+     ------------------------------------------------------------------ */
+  const viewer = $("#viewer"), spot = $("#vSpot");
+  const VP = 1800; // perspective of .v-spot, matches the CSS
+  let closing = 0;
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const when = b.undated ? "Read in " + b.year : b.finished.slice(8) === "01" ? "Read " + fmtMonthYear(b.date) : "Finished " + fmtDate(b.date);
-    $("#cMeta").textContent = when + (b.pages ? " · " + b.pages + " pages" : "") + (b.rating ? " · ★ " + b.rating : "");
+  function bigSize(b) {
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const wide = vw >= 760;
+    const cr = b.cr || 0.66;
+    let h = wide ? Math.min(vh * 0.74, 600) : Math.min(vh * 0.48, 440);
+    const maxW = wide ? vw - 168 - 56 - 400 : vw * 0.72;
+    h = Math.max(160, Math.min(h, maxW / cr));
+    const s = slots[b.i]._d;
+    return { h: Math.round(h), w: Math.round(h * cr), t: Math.max(12, Math.round(h * (b.sr || s.t / s.h))) };
+  }
+
+  // Put book i's 3D model into the viewer at full size.
+  function fillSpot(i) {
+    const b = books[i], slot = slots[i], d = bigSize(b);
+    ["--bg", "--fg", "--ac", "--oa", "--ff", "--fw", "--fst", "--tt", "--ls"].forEach((k) => spot.style.setProperty(k, slot.style.getPropertyValue(k)));
+    spot.style.setProperty("--t", d.t + "px");
+    spot.style.setProperty("--h", d.h + "px");
+    spot.style.setProperty("--w", d.w + "px");
+    viewer.style.setProperty("--vh-book", d.h + "px");
+    spot.innerHTML = '<div class="v-lift now"><div class="book now">' + slot.querySelector(".book").innerHTML + "</div></div>";
+    const sp = spot.querySelector(".spine");
+    sp.tabIndex = -1; sp.setAttribute("aria-hidden", "true");
+    const cv = spot.querySelector(".cover");
+    cv.removeAttribute("aria-hidden"); cv.tabIndex = 0;
+    return d;
+  }
+
+  // Transform that puts the big book exactly over its spine on the shelf.
+  function shelfPose(i, d) {
+    const r = slots[i].querySelector(".spine").getBoundingClientRect();
+    const f = spot.getBoundingClientRect();
+    const z = d.w / 2; // the spine face sits this far in front of the book's centre
+    const k = (r.height * VP) / (d.h * VP + r.height * z);
+    const m = VP / (VP - k * z);
+    const dx = (r.left + r.width / 2 - (f.left + f.width / 2)) / m;
+    const dy = (r.top + r.height / 2 - (f.top + f.height / 2)) / m;
+    return "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale3d(" + k.toFixed(4) + "," + k.toFixed(4) + "," + k.toFixed(4) + ")";
+  }
+
+  function fillCard(i) {
+    const b = books[i];
+    const when = b.undated ? String(b.year) : b.finished.slice(8) === "01" ? fmtMonthYear(b.date) : fmtDate(b.date);
+    $("#cCall").textContent = cutter(b) + "\n" + b.year;
+    $("#cAuthor").textContent = filed(b) + ".";
     $("#cTitle").textContent = b.title;
-    $("#cAuthor").textContent = b.author;
+    $("#cMeta").textContent = (b.pages ? b.pages + " p." : "");
+    const st = $("#cStars");
+    if (b.rating) {
+      const n = Math.round(b.rating);
+      st.innerHTML = "★".repeat(n) + '<span class="off">' + "★".repeat(5 - n) + "</span>";
+      st.setAttribute("aria-label", "Rated " + b.rating + " out of 5");
+      st.setAttribute("role", "img");
+    } else {
+      st.innerHTML = '<span class="none">Not rated.</span>';
+      st.removeAttribute("aria-label"); st.removeAttribute("role");
+    }
+    $("#cDue").innerHTML = "<small>Finished</small>" + esc(when.toUpperCase());
     $("#cLink").href = b.href;
-    card.hidden = false;
+    $("#cLink").setAttribute("aria-label", "View " + b.title + " on Goodreads, opens in a new tab");
+    $("#cCount").textContent = "No. " + (books.filter((x) => x.year === b.year && x.i <= i).length) + " of " + books.filter((x) => x.year === b.year).length;
+    $("#vPrev").disabled = i === 0;
+    $("#vNext").disabled = i === books.length - 1;
+  }
+
+  function openBook(i, instant) {
+    if (openIdx === i) return;
+    if (openIdx >= 0) { flipTo(i); return; }
+    clearTimeout(closing);
+    const s = slots[i];
+    openIdx = i;
+    fillCard(i);
     if (EDIT) editOnOpen(i);
+    document.documentElement.classList.add("locked");
+    viewer.classList.remove("out", "in");
+    viewer.hidden = false;
+    const d = fillSpot(i);
+    const lift = spot.querySelector(".v-lift"), book = spot.querySelector(".book");
+    s.querySelector(".spine").setAttribute("aria-expanded", "true");
+    if (instant || reduced()) {
+      book.classList.add("turn");
+      s.classList.add("out");
+      viewer.classList.add("in");
+    } else {
+      lift.style.transform = shelfPose(i, d);
+      s.classList.add("out");
+      void lift.offsetWidth;
+      lift.classList.remove("now"); book.classList.remove("now");
+      lift.classList.add("fly");
+      lift.style.transform = "";
+      book.classList.add("turn");
+      viewer.classList.add("in");
+    }
+    $("#cBack").focus({ preventScroll: true });
+  }
+
+  function flipTo(i) {
+    if (i < 0 || i >= books.length || i === openIdx) return;
+    const dir = i > openIdx ? 1 : -1;
+    slots[openIdx].classList.remove("out");
+    slots[openIdx].querySelector(".spine").setAttribute("aria-expanded", "false");
+    openIdx = i;
+    const s = slots[i];
+    s.classList.add("out");
+    s.querySelector(".spine").setAttribute("aria-expanded", "true");
+    // Keep the shelf behind in step, so "Put back" flies to the right place.
+    const r = s.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) window.scrollBy(0, r.top + r.height / 2 - window.innerHeight / 2);
+    viewer.classList.add("swap");
+    fillCard(i);
+    if (EDIT) editOnOpen(i);
+    fillSpot(i);
+    const lift = spot.querySelector(".v-lift"), book = spot.querySelector(".book");
+    book.classList.add("turn");
+    if (!reduced()) {
+      lift.style.transform = "translate3d(" + dir * 60 + "px,0,0)";
+      lift.style.opacity = "0";
+      void lift.offsetWidth;
+      lift.classList.remove("now");
+      lift.classList.add("fly");
+      lift.style.transform = "";
+      lift.style.opacity = "";
+    }
+    requestAnimationFrame(() => viewer.classList.remove("swap"));
   }
 
   function closeBook() {
     if (openIdx < 0) return;
-    const s = slots[openIdx];
-    const row = s.closest(".row");
-    s.classList.remove("open");
-    s.classList.add("settling");
-    s.querySelector(".spine").setAttribute("aria-expanded", "false");
-    const cover = s.querySelector(".cover");
-    cover.setAttribute("aria-hidden", "true");
-    cover.tabIndex = -1;
-    setTimeout(() => {
-      s.classList.remove("settling");
-      if (!s.classList.contains("open")) row.classList.remove("has-open");
-    }, 1000);
+    const i = openIdx, s = slots[i];
     openIdx = -1;
-    card.hidden = true;
+    s.querySelector(".spine").setAttribute("aria-expanded", "false");
+    viewer.classList.remove("in");
+    viewer.classList.add("out");
+    document.documentElement.classList.remove("locked");
+    const lift = spot.querySelector(".v-lift"), book = spot.querySelector(".book");
+    const done = () => { s.classList.remove("out"); viewer.hidden = true; viewer.classList.remove("out"); spot.textContent = ""; };
+    if (reduced() || !lift) { done(); return; }
+    const d = { w: parseFloat(spot.style.getPropertyValue("--w")), h: parseFloat(spot.style.getPropertyValue("--h")) };
+    lift.classList.remove("fly", "now");
+    lift.classList.add("back");
+    lift.style.transform = shelfPose(i, d);
+    book.style.transitionDelay = "0s";
+    book.style.transitionDuration = ".5s";
+    book.classList.remove("turn");
+    closing = setTimeout(done, 760);
+  }
+
+  function resetViewer() {
+    clearTimeout(closing);
+    openIdx = -1;
+    viewer.hidden = true;
+    viewer.classList.remove("in", "out", "swap");
+    spot.textContent = "";
+    document.documentElement.classList.remove("locked");
   }
 
   casesEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".spine");
     if (!btn) return;
-    const i = Number(btn.closest(".slot").dataset.i);
-    if (i === openIdx) closeBook(); else openBook(i);
+    openBook(Number(btn.closest(".slot").dataset.i));
   });
   casesEl.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -627,17 +892,34 @@ h1 em { font-weight: 500; }
     const next = all[all.indexOf(btn) + (e.key === "ArrowRight" ? 1 : -1)];
     if (next) { e.preventDefault(); next.focus(); }
   });
-  document.addEventListener("click", (e) => {
-    if (openIdx >= 0 && !e.target.closest(".slot") && !e.target.closest("#card") && !e.target.closest("#editbar")) closeBook();
-  });
+  $("#vDim").addEventListener("click", closeBook);
+  viewer.addEventListener("click", (e) => { if (e.target === viewer) closeBook(); });
+  $("#vPrev").addEventListener("click", () => flipTo(openIdx - 1));
+  $("#vNext").addEventListener("click", () => flipTo(openIdx + 1));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && openIdx >= 0) {
+    if (openIdx < 0) return;
+    if (e.target.closest && e.target.closest("input, textarea")) return;
+    if (e.key === "Escape") {
       const spine = slots[openIdx].querySelector(".spine");
       closeBook();
-      spine.focus();
+      spine.focus({ preventScroll: true });
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      flipTo(openIdx + (e.key === "ArrowRight" ? 1 : -1));
+    } else if (e.key === "Tab") {
+      // keep focus inside the open book's view
+      const f = Array.prototype.filter.call(viewer.querySelectorAll("a[href], button, [tabindex='0']"), (el) => !el.disabled && !el.hidden && el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  $("#cBack").addEventListener("click", closeBook);
+  $("#cBack").addEventListener("click", () => {
+    const i = openIdx;
+    closeBook();
+    if (i >= 0) slots[i].querySelector(".spine").focus({ preventScroll: true });
+  });
 
   /* ------------------------------------------------------------------
      EDIT MODE: open the page with ?edit to change a book's cover.
@@ -720,7 +1002,7 @@ h1 em { font-weight: 500; }
     books[i].cover = cover;
     books[i].cr = cr;
     layout();
-    openBook(i);
+    openBook(i, true);
   }
 
   async function commitCover(b, b64, cr) {
@@ -779,7 +1061,7 @@ h1 em { font-weight: 500; }
     if (pending && pending.i !== i && !pending.saving) {
       const p = pending; pending = null;
       books[p.i].cover = p.old.cover; books[p.i].cr = p.old.cr;
-      layout(); openBook(i); // re-enters editOnOpen with nothing pending
+      layout(); openBook(i, true); // re-enters editOnOpen with nothing pending
       return;
     }
     $("#cEdit").hidden = false;
