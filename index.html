@@ -213,6 +213,26 @@ h1 em { font-weight: 500; }
   font: 14px / 1.4 var(--font-type); color: var(--room);
 }
 
+/* A few books lie in a pile, the odd one leans, bookends and a plant fill the gaps. */
+.pile { flex: none; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0; margin-right: 9px; }
+.slot.flat { width: var(--h); height: var(--t); }
+.slot.flat .book { transform: rotate(-90deg); }
+.slot.flat::after { left: 2px; right: 2px; bottom: -4px; height: 6px; }
+.slot.lean { transform: rotate(var(--lean)); transform-origin: 0 100%; }
+.slot.lean::after { opacity: .6; }
+.bookend {
+  flex: none; position: relative; align-self: flex-end; width: 14px; height: calc(150px * var(--u, 1));
+  margin-left: 4px; border-radius: 8px 8px 0 0;
+  background: linear-gradient(90deg, #3c2a14, var(--brass) 35%, var(--brass-hi) 50%, var(--brass) 65%, #4a3416);
+  box-shadow: 2px 0 6px rgba(0,0,0,.5), inset 0 2px 1px rgba(255,255,255,.35);
+}
+.bookend::after { content: ""; position: absolute; bottom: 0; right: 100%; width: 34px; height: 3px; background: var(--brass-lo); }
+.bookend.left { margin: 0 6px 0 0; }
+.bookend.left::after { right: auto; left: 100%; }
+.plant { flex: none; align-self: flex-end; margin-left: auto; line-height: 0; filter: drop-shadow(0 6px 5px rgba(0,0,0,.45)); }
+.plant svg { width: 100%; height: auto; display: block; }
+.room-note + .plant { margin-left: 18px; }
+
 /* Books */
 .slot { position: relative; flex: none; width: var(--t); height: var(--h); perspective: 900px; }
 .slot::after {
@@ -302,6 +322,77 @@ h1 em { font-weight: 500; }
 /* Lifting a book off the shelf: it comes forward first, then turns to show the cover. */
 @media (hover: hover) {
   .slot:not(.open):hover .lift { transform: translate3d(0, -6px, 26px); }
+}
+
+/* Header side: the count stamp and the borrower's card button. */
+.headside { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.slipbtn {
+  min-height: 40px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 4px;
+  background: rgba(244, 236, 214, .06); color: var(--ink); font: 14px / 1 var(--font-type); letter-spacing: .02em; cursor: pointer;
+}
+.slipbtn:hover { background: rgba(244, 236, 214, .14); }
+.slipbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .headside { display: block; }
+  .slipbtn { margin-top: 14px; }
+}
+
+/* The borrower's card: every finished book stamped down a manila library card. */
+.slip { position: fixed; inset: 0; z-index: 75; display: flex; align-items: flex-start; justify-content: center; padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+.slip[hidden] { display: none; }
+.slip.in .v-dim { opacity: 1; }
+.slipcard {
+  position: relative; z-index: 1; width: min(600px, 100%); margin: auto 0;
+  padding: 26px 26px 22px;
+  background:
+    repeating-linear-gradient(transparent 0 33px, rgba(120, 60, 30, .16) 33px 34px) 0 var(--rule-top, 0) / 100% 100% no-repeat,
+    radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.28), transparent 60%),
+    #e8d7a6;
+  color: var(--paper-ink); border-radius: 3px;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), inset 0 0 50px rgba(120, 80, 20, .2);
+  opacity: 0; transform: translateY(24px) rotate(-.5deg);
+  transition: opacity .3s, transform .45s cubic-bezier(.3,.8,.3,1);
+}
+.slip.in .slipcard { opacity: 1; transform: rotate(-.5deg); }
+.sl-head { text-align: center; padding-bottom: 12px; border-bottom: 2px solid var(--stamp); }
+.sl-lib { margin: 0; font: 600 12px / 1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--stamp); }
+.slipcard h2 { margin: 6px 0 4px; font: 700 32px / 1.05 var(--font-display); color: #1a1712; }
+.sl-who { margin: 0; font: 15px / 1.4 var(--font-type); }
+.sl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px 18px; margin: 16px 0 18px; padding: 0 0 16px; border-bottom: 1px solid rgba(0,0,0,.2); }
+.sl-stats div { min-width: 0; }
+.sl-stats dt { font: 600 11px / 1.2 Oswald, "Arial Narrow", sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: .65; }
+.sl-stats dd { margin: 3px 0 0; font: 15px / 1.35 var(--font-type); }
+.sl-stats dd b { font: 700 22px / 1.1 var(--font-display); }
+.sl-table { width: 100%; border-collapse: collapse; }
+.sl-table th { padding: 0 6px 6px; font: 600 11px / 1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .18em; text-transform: uppercase; text-align: left; opacity: .65; border-bottom: 1px solid rgba(0,0,0,.3); }
+.sl-table th:last-child, .sl-table td:last-child { text-align: right; white-space: nowrap; }
+.sl-table th:first-child { width: 112px; }
+.sl-table td { padding: 0 6px; height: 34px; border-bottom: 1px solid rgba(120, 60, 30, .16); vertical-align: middle; }
+.sl-table td:first-child { border-right: 1px solid rgba(180, 48, 42, .35); }
+.dstamp {
+  display: inline-block; padding: 1px 5px; border: 1.5px solid currentColor; border-radius: 2px;
+  font: 600 13px / 1.2 Oswald, "Arial Narrow", sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ink2, #4a3f98); opacity: .85; transform: translateX(var(--x, 0)) rotate(var(--r, 0deg));
+  -webkit-mask: var(--ink-mask); mask: var(--ink-mask);
+}
+.sl-book {
+  display: block; width: 100%; padding: 6px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer;
+  font: 600 15px / 1.2 var(--font-ui);
+}
+.sl-book span { font: 13px var(--font-type); opacity: .7; margin-left: 6px; }
+.sl-book:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sl-book:focus-visible { outline: 2px solid var(--stamp); outline-offset: 1px; }
+.sl-stars { color: #9a7224; font-size: 14px; letter-spacing: .04em; }
+.sl-foot { display: flex; justify-content: center; margin-top: 18px; }
+.slipcard .btn { --accent: #7a4a12; --on-accent: #fff6e4; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 560px) {
+  .slipcard, .slip.in .slipcard { padding: 20px 14px 18px; transform: none; }
+  .sl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sl-stars { font-size: 12px; }
+  .sl-table th:first-child { width: 84px; }
+  .sl-book span { display: block; margin: 2px 0 0; }
+  .sl-table td { height: auto; }
 }
 
 /* The pulled-out book: the room dims, the book flies off the shelf, turns to show its cover,
@@ -395,7 +486,7 @@ h1 em { font-weight: 500; }
   .plinth { margin-inline: -12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lift, .book, .slot::after, .v-lift, .viewer .card, .v-nav, .v-dim { transition-duration: .01s !important; transition-delay: 0s !important; }
+  .lift, .book, .slot::after, .v-lift, .viewer .card, .v-nav, .v-dim, .slipcard { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
 
 /* Edit mode (open the page with ?edit). Hidden from normal visitors. */
@@ -453,6 +544,23 @@ h1 em { font-weight: 500; }
   <i class="cc-hole" aria-hidden="true"></i>
 </aside>
   <button class="v-nav next" id="vNext" type="button" aria-label="Next book"><span aria-hidden="true">›</span></button>
+</div>
+
+<div class="slip" id="slip" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="v-dim" id="sDim"></div>
+  <div class="slipcard" id="slipcard">
+    <div class="sl-head">
+      <p class="sl-lib">Readings Library</p>
+      <h2 id="sTitle">Borrower’s card</h2>
+      <p class="sl-who" id="sWho"></p>
+    </div>
+    <dl class="sl-stats" id="sStats"></dl>
+    <table class="sl-table">
+      <thead><tr><th scope="col">Date</th><th scope="col">Title</th><th scope="col"><span class="sr">Rating</span><span aria-hidden="true">★</span></th></tr></thead>
+      <tbody id="sRows"></tbody>
+    </table>
+    <div class="sl-foot"><button class="btn" id="sClose" type="button">Return card</button></div>
+  </div>
 </div>
 
 <div class="editbar" id="editbar" hidden>
@@ -564,7 +672,8 @@ h1 em { font-weight: 500; }
         "</div>" +
         '<i class="cc-hole" aria-hidden="true"></i>' +
       "</div>" +
-      '<p class="stamp" aria-label="' + list.length + ' books"><b>' + list.length + "</b>books</p>";
+      '<div class="headside"><p class="stamp" aria-label="' + list.length + ' books"><b>' + list.length + "</b>books</p>" +
+      '<button type="button" class="slipbtn" data-year="' + y + '">Borrower’s card <span aria-hidden="true">→</span></button></div>';
   }
   $("#head").innerHTML = headHTML(YEARS[0], true);
 
@@ -596,13 +705,13 @@ h1 em { font-weight: 500; }
     return { fs: d.w * k * TYPE[b.type].cs, afs: Math.max(8, d.w * 0.058) };
   }
 
-  function makeSlot(b, d, u) {
+  function makeSlot(b, d, u, flat) {
     const T = TYPE[b.type], p = b.pal;
     const s = fitSpine(b, d), c = coverSize(b, d);
     const el = document.createElement("div");
-    el.className = "slot";
+    el.className = "slot" + (flat ? " flat" : "");
     el.dataset.i = b.i;
-    el._d = d; el._u = u;
+    el._d = d; el._u = u; el._flat = !!flat;
     const vars = {
       "--t": d.t + "px", "--h": d.h + "px", "--w": d.w + "px",
       "--bg": p[0], "--fg": p[1], "--ac": p[2], "--oa": p[3],
@@ -657,6 +766,7 @@ h1 em { font-weight: 500; }
     const inner = parts[0].inside.clientWidth || 700;
     const u = Math.min(1, Math.max(0.72, inner / 780));
     const gap = 3, usable = inner - 28;
+    casesEl.style.setProperty("--u", u);
     const dims = books.map((b) => {
       const h = Math.round(b.h0 * u);
       return {
@@ -667,41 +777,97 @@ h1 em { font-weight: 500; }
     });
 
     slots = new Array(books.length);
+    const BOOKEND = 20, plantW = Math.round(78 * u);
     parts.forEach((part) => {
       const ids = books.filter((b) => b.year === part.y).map((b) => b.i);
+      // Pack rows left to right, oldest first. Some rows start with a few books lying in a pile,
+      // some with a bookend, so the shelves don't look machine-filled.
       const rows = [];
-      let cur = [], used = 0;
-      ids.forEach((i) => {
-        const add = dims[i].t + (cur.length ? gap : 0);
-        if (cur.length && used + add > usable) { rows.push({ idx: cur, used: used }); cur = []; used = 0; }
-        used += dims[i].t + (cur.length ? gap : 0);
-        cur.push(i);
-      });
-      if (cur.length) rows.push({ idx: cur, used: used });
+      let k = 0;
+      while (k < ids.length) {
+        const ri = rows.length;
+        const row = { stack: [], idx: [], used: 0, endStart: false };
+        if (ri % 3 === 1 && ids.length - k >= 7) {
+          const n = 2 + (hash(books[ids[k]].title) % 2);
+          row.stack = ids.slice(k, k + n);
+          k += n;
+          row.used = Math.max.apply(null, row.stack.map((i) => dims[i].h)) + 12;
+        } else if (ri % 3 === 2 && ids.length - k >= 4) {
+          row.endStart = true;
+          row.used = BOOKEND;
+        }
+        while (k < ids.length) {
+          const add = dims[ids[k]].t + (row.used ? gap : 0);
+          if (row.idx.length && row.used + add > usable) break;
+          row.used += add;
+          row.idx.push(ids[k++]);
+        }
+        rows.push(row);
+      }
 
       rows.forEach((r, ri) => {
         const row = mk("div", "row");
         const wrap = mk("div", "books");
+        if (r.stack.length) {
+          const pile = mk("div", "pile");
+          r.stack.forEach((i, si) => {
+            const sl = makeSlot(books[i], dims[i], u, true);
+            sl.style.marginLeft = ((hash(books[i].title + "x") % 13) - (si ? 6 : 0)) + "px";
+            slots[i] = sl;
+            pile.appendChild(sl);
+          });
+          wrap.appendChild(pile);
+        }
+        if (r.endStart) wrap.appendChild(mk("i", "bookend left"));
         r.idx.forEach((i) => {
-          const s = makeSlot(books[i], dims[i], u);
-          slots[i] = s;
-          wrap.appendChild(s);
+          const sl = makeSlot(books[i], dims[i], u);
+          slots[i] = sl;
+          wrap.appendChild(sl);
         });
 
-        const left = usable - r.used;
+        let left = usable - r.used;
+        const last = ri === rows.length - 1;
         const now = new Date();
-        if (ri === rows.length - 1 && left > 150 && part.y === YEAR && now.getFullYear() === YEAR) {
+        const wantNote = last && part.y === YEAR && now.getFullYear() === YEAR && left > 150;
+        const hasPlant = last && left > (wantNote ? 150 + plantW + 24 : plantW + 24);
+
+        // The last book leans over into the gap, resting on its neighbour.
+        const n = r.idx.length;
+        if (n >= 2 && left >= 16) {
+          const a = dims[r.idx[n - 1]], nb = dims[r.idx[n - 2]];
+          const room = (last ? Math.min(left - (hasPlant ? plantW + 24 : 0), 60) : left) - 6;
+          const deg = Math.min(8, Math.asin(Math.min(1, room / a.h)) * 180 / Math.PI);
+          if (deg >= 2.5 && nb.h >= a.h * 0.82) {
+            const dx = a.h * Math.sin(deg * Math.PI / 180);
+            const sl = slots[r.idx[n - 1]];
+            sl.classList.add("lean");
+            sl.style.setProperty("--lean", (-deg).toFixed(2) + "deg");
+            sl.style.marginLeft = (gap + dx).toFixed(1) + "px";
+            left -= dx;
+          }
+        }
+        if (!last && left >= BOOKEND + 6 && !(n && slots[r.idx[n - 1]].classList.contains("lean"))) {
+          wrap.appendChild(mk("i", "bookend"));
+        }
+        if (wantNote) {
           const days = Math.ceil((new Date(YEAR, 11, 31) - now) / 864e5);
           if (days > 0) {
             const note = mk("span", "room-note");
-            note.style.maxWidth = Math.min(240, left - 16) + "px";
+            note.style.maxWidth = Math.min(240, left - 16 - (hasPlant ? plantW + 24 : 0)) + "px";
             note.textContent = "Room for more. " + days + " days left in " + YEAR + ".";
             wrap.appendChild(note);
           }
         }
+        if (hasPlant) {
+          const pl = mk("i", "plant");
+          pl.style.width = plantW + "px";
+          pl.innerHTML = PLANT;
+          wrap.appendChild(pl);
+        }
 
         const board = mk("div", "board");
-        const m1 = fmtMonth(books[r.idx[0]].date), m2 = fmtMonth(books[r.idx[r.idx.length - 1]].date);
+        const all = r.stack.concat(r.idx);
+        const m1 = fmtMonth(books[all[0]].date), m2 = fmtMonth(books[all[all.length - 1]].date);
         const tag = mk("span", "tag");
         tag.textContent = m1 === m2 ? m1 : m1 + " – " + m2;
         board.appendChild(tag);
@@ -712,6 +878,21 @@ h1 em { font-weight: 500; }
       });
     });
   }
+
+  // A snake plant in a terracotta pot, for the empty end of the last shelf.
+  const PLANT = '<svg viewBox="0 0 78 120" aria-hidden="true">' +
+    '<defs><linearGradient id="pl-pot" x1="0" x2="1"><stop offset="0" stop-color="#8d4a2b"/><stop offset=".45" stop-color="#c9774c"/><stop offset="1" stop-color="#7a3d22"/></linearGradient>' +
+    '<linearGradient id="pl-leaf" x1="0" x2="1"><stop offset="0" stop-color="#2f5a35"/><stop offset=".5" stop-color="#5f8f4e"/><stop offset="1" stop-color="#2b4f30"/></linearGradient></defs>' +
+    '<path d="M30 80 C26 52 22 30 27 6 C33 30 38 54 36 80Z" fill="url(#pl-leaf)"/>' +
+    '<path d="M38 80 C40 50 44 26 52 12 C51 36 48 60 45 80Z" fill="url(#pl-leaf)"/>' +
+    '<path d="M24 80 C17 62 9 48 4 36 C15 46 24 60 31 80Z" fill="url(#pl-leaf)"/>' +
+    '<path d="M44 80 C52 64 62 54 72 46 C64 58 56 68 51 80Z" fill="url(#pl-leaf)"/>' +
+    '<path d="M33 80 C33 60 34 44 39 30 C41 46 41 62 40 80Z" fill="#6f9c58" opacity=".9"/>' +
+    '<path d="M27 20 L28 60 M50 22 L46 62" stroke="#d6d98a" stroke-width=".8" opacity=".5" fill="none"/>' +
+    '<rect x="13" y="76" width="52" height="9" rx="2" fill="url(#pl-pot)"/>' +
+    '<path d="M16 85 H62 L57 119 H21Z" fill="url(#pl-pot)"/>' +
+    '<path d="M16 85 H62 L61.4 89 H16.6Z" fill="#000" opacity=".2"/>' +
+    "</svg>";
 
   /* ------------------------------------------------------------------
      TAKING A BOOK OFF THE SHELF
@@ -753,14 +934,17 @@ h1 em { font-weight: 500; }
 
   // Transform that puts the big book exactly over its spine on the shelf.
   function shelfPose(i, d) {
+    const flat = slots[i]._flat;
     const r = slots[i].querySelector(".spine").getBoundingClientRect();
     const f = spot.getBoundingClientRect();
     const z = d.w / 2; // the spine face sits this far in front of the book's centre
-    const k = (r.height * VP) / (d.h * VP + r.height * z);
+    const len = flat ? r.width : r.height; // a book lying in a pile is on its side
+    const k = (len * VP) / (d.h * VP + len * z);
     const m = VP / (VP - k * z);
     const dx = (r.left + r.width / 2 - (f.left + f.width / 2)) / m;
     const dy = (r.top + r.height / 2 - (f.top + f.height / 2)) / m;
-    return "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale3d(" + k.toFixed(4) + "," + k.toFixed(4) + "," + k.toFixed(4) + ")";
+    const lean = slots[i].classList.contains("lean") ? parseFloat(slots[i].style.getPropertyValue("--lean")) : 0;
+    return "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale3d(" + k.toFixed(4) + "," + k.toFixed(4) + "," + k.toFixed(4) + ") rotate(" + (flat ? -90 : lean) + "deg)";
   }
 
   function fillCard(i) {
@@ -783,7 +967,7 @@ h1 em { font-weight: 500; }
     $("#cDue").innerHTML = "<small>Finished</small>" + esc(when.toUpperCase());
     $("#cLink").href = b.href;
     $("#cLink").setAttribute("aria-label", "View " + b.title + " on Goodreads, opens in a new tab");
-    $("#cCount").textContent = "No. " + (books.filter((x) => x.year === b.year && x.i <= i).length) + " of " + books.filter((x) => x.year === b.year).length;
+    $("#cCount").textContent = "No. " + books.filter((x) => x.year === b.year && x.i <= i).length;
     $("#vPrev").disabled = i === 0;
     $("#vNext").disabled = i === books.length - 1;
   }
@@ -879,6 +1063,84 @@ h1 em { font-weight: 500; }
     document.documentElement.classList.remove("locked");
   }
 
+  /* ------------------------------------------------------------------
+     THE BORROWER'S CARD: the year's stats and every finished date, stamped.
+     ------------------------------------------------------------------ */
+  const slip = $("#slip");
+  let slipFrom = null;
+
+  function openSlip(y, from) {
+    const list = books.filter((b) => b.year === y);
+    const pages = list.reduce((s, b) => s + (b.pages || 0), 0);
+    const withPages = list.filter((b) => b.pages);
+    const rated = list.filter((b) => b.rating);
+    const byLen = withPages.slice().sort((a, b) => b.pages - a.pages);
+    const counts = {}, months = {};
+    list.forEach((b) => {
+      counts[b.author] = (counts[b.author] || 0) + 1;
+      if (!b.undated) { const m = b.date.getMonth(); months[m] = (months[m] || 0) + 1; }
+    });
+    const top = list.slice().sort((a, b) => counts[b.author] - counts[a.author])[0];
+    const busy = Object.keys(months).sort((a, b) => months[b] - months[a] || a - b)[0];
+    const stat = (k, v) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>";
+    let html =
+      stat("Borrowed", "<b>" + list.length + "</b> books") +
+      stat("Pages", "<b>" + pages.toLocaleString("en-US") + "</b>") +
+      (rated.length ? stat("Average rating", "<b>" + (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(1) + "</b> ★") : "") +
+      (withPages.length ? stat("Average length", "<b>" + Math.round(pages / list.length) + "</b> p.") : "") +
+      (byLen.length ? stat("Longest", esc(byLen[0].short) + " (" + byLen[0].pages + " p.)") : "") +
+      (byLen.length > 1 ? stat("Shortest", esc(byLen[byLen.length - 1].short) + " (" + byLen[byLen.length - 1].pages + " p.)") : "") +
+      (top ? stat("Most borrowed", esc(filed(top)) + " (" + counts[top.author] + ")") : "") +
+      (busy !== undefined ? stat("Busiest month", new Date(y, Number(busy), 1).toLocaleDateString("en-GB", { month: "long" }) + " (" + months[busy] + ")") : "");
+    $("#sStats").innerHTML = html;
+    $("#sWho").textContent = "Andreu, Ian. · " + y;
+    $("#sRows").innerHTML = list.map((b) => {
+      const h = hash(b.title + b.finished);
+      const day = !b.undated && b.finished.slice(8) !== "01";
+      const label = b.undated ? String(b.year) : day ? b.date.getDate() + " " + fmtMonth(b.date) : fmtMonth(b.date);
+      const ink = h % 7 === 0 ? "#b4302a" : h % 3 === 0 ? "#2f4f8a" : "#4a3f98";
+      const r = ((h % 9) - 4) * 0.7, x = (h >> 3) % 7;
+      const n = Math.round(b.rating || 0);
+      return '<tr><td><span class="dstamp" style="--ink2:' + ink + ";--r:" + r.toFixed(1) + "deg;--x:" + x + 'px">' + esc(label) + "</span></td>" +
+        '<td><button type="button" class="sl-book" data-i="' + b.i + '">' + esc(b.title) + "<span>" + esc(b.last) + "</span></button></td>" +
+        '<td class="sl-stars">' + (n ? '<span aria-label="' + n + ' out of 5">' + "★".repeat(n) + "</span>" : "") + "</td></tr>";
+    }).join("");
+    slipFrom = from || null;
+    document.documentElement.classList.add("locked");
+    slip.hidden = false;
+    slip.scrollTop = 0;
+    void slip.offsetWidth;
+    slip.classList.add("in");
+    $("#sClose").focus({ preventScroll: true });
+  }
+
+  function closeSlip(keepLock) {
+    if (slip.hidden) return;
+    slip.classList.remove("in");
+    if (!keepLock) document.documentElement.classList.remove("locked");
+    setTimeout(() => { if (!slip.classList.contains("in")) slip.hidden = true; }, keepLock ? 0 : 300);
+    if (keepLock) slip.hidden = true;
+    else if (slipFrom) slipFrom.focus({ preventScroll: true });
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest(".slipbtn");
+    if (btn) openSlip(Number(btn.dataset.year), btn);
+  });
+  $("#sDim").addEventListener("click", () => closeSlip());
+  slip.addEventListener("click", (e) => { if (e.target === slip) closeSlip(); });
+  $("#sClose").addEventListener("click", () => closeSlip());
+  $("#sRows").addEventListener("click", (e) => {
+    const b = e.target.closest(".sl-book");
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    closeSlip(true);
+    document.documentElement.classList.remove("locked");
+    const r = slots[i].getBoundingClientRect();
+    window.scrollBy(0, r.top + r.height / 2 - window.innerHeight / 2);
+    openBook(i);
+  });
+
   casesEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".spine");
     if (!btn) return;
@@ -897,6 +1159,16 @@ h1 em { font-weight: 500; }
   $("#vPrev").addEventListener("click", () => flipTo(openIdx - 1));
   $("#vNext").addEventListener("click", () => flipTo(openIdx + 1));
   document.addEventListener("keydown", (e) => {
+    if (!slip.hidden) {
+      if (e.key === "Escape") closeSlip();
+      else if (e.key === "Tab") {
+        const f = Array.prototype.slice.call(slip.querySelectorAll("button"));
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      return;
+    }
     if (openIdx < 0) return;
     if (e.target.closest && e.target.closest("input, textarea")) return;
     if (e.key === "Escape") {
