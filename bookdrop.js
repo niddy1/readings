@@ -588,6 +588,7 @@
           const commit = await gh('/git/commits/' + head);
           const file = await gh('/contents/index.html?ref=' + head);
           res = apply(b64ToText(file.content), w, Date.now().toString(36));
+          if (!res.added.length && !w.updates.length && !w.removes.length) { made = null; break; } // all already saved: no empty commit
           const tree = [];
           for (const f of res.files) {
             const blob = await gh('/git/blobs', 'POST', { content: f.b64, encoding: 'base64' });
@@ -612,6 +613,21 @@
       }
       saving = false;
       out.textContent = '';
+      // remember what is now on the shelf, so dropping the CSV again before a reload doesn't offer it twice
+      w.adds.forEach((a) => {
+        const y = String(a.year);
+        (R.DATA[y] || (R.DATA[y] = [])).push({ id: a.id, title: a.title, year: a.year, finished: a.finished, rating: a.rating });
+      });
+      w.updates.forEach((u) => Object.keys(R.DATA).forEach((y) => R.DATA[y].forEach((b) => { if (String(b.id) === u.id) b.rating = u.to; })));
+      w.removes.forEach((r) => Object.keys(R.DATA).forEach((y) => { R.DATA[y] = R.DATA[y].filter((b) => String(b.id) !== r.id); }));
+      if (!made) {
+        status('Nothing new to save: those books are already on the shelf on GitHub (from an earlier save). Reload the page to see them.', 'ok');
+        const again0 = h('button', 'btn ghost', 'Reload the page'); again0.type = 'button';
+        again0.addEventListener('click', () => location.reload());
+        out.append(again0);
+        state = null; fileIn.value = ''; syncGo();
+        return;
+      }
       const ok = status('Shelved. The live site updates in about a minute. ', 'ok');
       const a = h('a', null, 'See the commit'); a.href = 'https://github.com/' + GH_REPO + '/commit/' + made.sha; a.target = '_blank'; a.rel = 'noopener noreferrer';
       ok.append(a);
