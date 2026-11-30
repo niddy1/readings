@@ -1,6 +1,6 @@
 # Readings
 
-Personal "books I read this year" shelf. Plain static site (index.html + books/), served by GitHub Pages at ianandreu.com/readings.
+Personal "books I read this year" shelf. Plain static site (index.html + bookdrop.js + books/), served by GitHub Pages at ianandreu.com/readings.
 
 ## Workflow
 
@@ -69,6 +69,23 @@ How it works (all in the `EDIT MODE` block of the script in `index.html`):
 - The spine is not changed. Re-run `spinegen` for that book if the new cover calls for a new spine.
 - Constants at the top of the block: `GH_REPO`, `GH_BRANCH`, `COVER_MAX_H`, `COVER_QUALITY`.
 - Covers can be added this way for books that had none (e.g. Cathedral, Sisters of a Halved Heart, The Stalker); after that, spinegen can make them a spine.
+
+## Book drop (adding books from a Goodreads CSV, Nov 2026)
+
+The readings version of the viewings site's VCR. `bookdrop.js` (loaded at the end of `index.html`, which exposes `window.readings = { DATA, YEARS }` for it) is a hidden panel: type `drop` anywhere on the page, open it with `#drop` on the end (phones), or press **Book drop…** in the `?edit` bar. It uses the same GitHub token as edit mode (`readings.githubToken`), and can take one itself.
+
+Drop in the Goodreads library export (My Books → Import and export → Export library) and it:
+
+- **Adds** books on the `read` shelf whose `Book Id` isn't in `DATA` and whose `Date Read` is in the earliest year in `DATA` or later. A year with no shelf yet gets one: a new `DATA` key, and `YEARS`, `YEAR` and the `<title>` are updated to match. Books read before the earliest year are ignored. Books with no Date Read are left out and named (only those added on Goodreads since the earliest year).
+- **Cleans up** each new book before saving, all editable in the panel: series suffix and subtitle dropped from the title ("Pigs Have Wings (Blandings Castle, #8)" → "Pigs Have Wings"), spaces collapsed in the author, `last` guessed as the surname (keeps particles like "Van", drops "Jr."). `finished` is the Date Read as given (the 1st = month only, as elsewhere); `pages` and `rating` are left out when Goodreads has 0.
+- **Covers** come from Open Library: the edition's ISBN cover first, then covers of works matching title + author (thumbnails to pick from). Or click the cover box to choose a file, or copy an image (e.g. from the Goodreads page) and paste it into the panel; or add the book with no cover. Covers get the same treatment as edit mode (≤900px tall, JPEG 0.86) and are saved as `books/<id>-cover.jpg?v=<stamp>`. Open Library allows cross-origin downloads; if a picked cover won't download, the panel says so and the paste/file routes still work.
+- **Re-ratings**: a book already on the shelf whose Goodreads rating differs gets the new rating. Nothing else about an existing book is ever changed (titles, dates, `undated`, covers and spines are hand-tuned; e.g. A Gentleman in Moscow's Goodreads date differs on purpose). An unrated row never wipes a rating.
+- **Removals**: shelf books missing from the export are listed, unticked; only ticked ones come off.
+- **Saves** one commit on `main` (`Book drop: …`, listing every change): the new covers plus `index.html`, re-read from GitHub and edited only on the `DATA` line (and the year lines for a new year). New books are slotted into their year by `finished`. Books already on the shelf on GitHub are skipped, so saving the same export twice adds nothing.
+
+New books have no `spine`, so they show the page's generated coloured spine until spinegen makes them one ("Adding a spine for a new book" above; the cover is already in place).
+
+Tested in Playwright with GitHub and Open Library stubbed (the workspace can't reach either): the Nov 2026 export added There There, The Mambo Kings Play Songs of Love, The Adventures of Huckleberry Finn and James; a doctored export checked a re-rating, a removal and a new 2027 shelf.
 
 ### Shelf shadow
 
