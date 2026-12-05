@@ -101,3 +101,7 @@ Tested in Playwright with GitHub and Open Library stubbed (the workspace can't r
 - There is no "Room for more" note on the last shelf any more (removed at Ian's request); `wantNote` is fixed to false in `layout()`.
 - In the borrower's card stats, Longest, Shortest, Most borrowed and Busiest month each take two of the four columns, and counts like "(56 p.)" never wrap onto their own line (`.nw`).
 - **Borrower's card**: a "Borrower's card →" button under each year's stamp opens a manila library card (`#slip`, `openSlip()`) with the year's stats (books, pages, average rating and length, longest, shortest, most-read author, busiest month) and every book with its finished date in ink stamps. Dates with a real day show "27 JAN"; month-only dates show "JAN". Clicking a title opens that book.
+
+## Tab icon (Dec 2026)
+
+`favicon.ico` (16/32/48), `favicon.png` (32px) and `apple-touch-icon.png` (180px, on the reading-room green): a pixel-art stack of four books in green, red, navy and mustard with gold bands, linked in the `<head>` on line 1 of `index.html`.
