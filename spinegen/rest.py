@@ -693,6 +693,34 @@ add(173754979, ('solid', (8, 8, 7)), [
     tiny('DOUBLEDAY', JT, 'hcnb', 14, 0.2), Gap(14)], fin=HC)
 
 
+# ---------- added 20 Dec 2026 (Ian's Goodreads export, shelved by Claude since the page's token had lapsed)
+# Nobody's Fool: Vintage paperback, the farmhouse photo over a green band, gold script title.
+NFG, NFY = (50, 156, 58), (246, 230, 150)
+add(659388, ('bands', [(0, .345, (60, 92, 52)), (.345, 1, NFG)]), [
+    Crop((.36, .08, .62), h=380), Gap(34),
+    V(T("Nobody's Fool", 'cho', 86, NFY, bold=1.6, shadow=((18, 44, 18), 3, 3))), Gap(34),
+    V(T('RICHARD RUSSO', 'pagb', 44, (246, 244, 236), track=0.08)), Flex(),
+    tiny('VINTAGE', (246, 244, 236), 'pagb', 14, 0.18), Gap(12)], bot=0, top=0, fin=PB)
+
+# Piccadilly Jim: Overlook hardback (the Wodehouse series with the flat cartoon panels). The deco
+# title lettering is lifted off the cover; the lower part is the orange panel with the two readers.
+PJO = (212, 132, 82)
+add(18077, ('bands', [(0, .665, (250, 250, 248)), (.665, 1, PJO)]), [
+    Gap(18), V(T('P.G. WODEHOUSE', 'her', 34, BLK, track=0.06)), Gap(30),
+    lift('18077-cover.jpg', (.11, .105, .66, .25), lambda a: a.max(-1) < 110, BLK, across=118), Flex(),
+    Crop((.08, .33, .92, .97), h=300, border=None), Gap(30),
+    tiny('OVERLOOK', BLK, 'herb', 14, 0.2), Gap(14)], fin=HC)
+
+# A Damsel in Distress: the 1919 jacket Ian chose. Dusty grey-tan paper, dark brown bold serif caps,
+# a slip of the cab-window picture.
+DDB, DDP = (58, 34, 26), (150, 132, 114)
+add(18057, ('grad', [(0, (156, 138, 122)), (1, (132, 120, 106))]), [
+    Gap(26), V([T('A DAMSEL', 'dsc', 52, DDB, track=0.04), T('IN DISTRESS', 'dsc', 52, DDB, track=0.04)], gap=12), Gap(34),
+    Rule(DDB, 2, 26), Gap(30), V(T('WODEHOUSE', 'dsc', 46, DDB, track=0.08)), Flex(),
+    Crop((.24, .34, .70), h=220, border=DDB), Gap(32), tiny('DORAN', DDB, 'dsc', 15, 0.22), Gap(14)],
+    fin=dict(PBO, creases=2, crease_strength=.3))
+
+
 if __name__ == '__main__':
     only = sys.argv[1:]
     for k, sp in SPECS.items():
