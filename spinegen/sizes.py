@@ -6,7 +6,8 @@ spinegen renders each designed spine at width 1100 * sr, so after changing anyth
 
     python3 spinegen/sizes.py && python3 spinegen/first8.py && python3 spinegen/rest.py
 
-Thickness = pages * paper caliper + boards, exaggerated by EXAG (a shelf of true-to-scale spines is too
+Thickness = pages * paper caliper + boards, exaggerated by up to EXAG for thin books, tapering to none
+at TAPER mm, (a shelf of true-to-scale spines is too
 thin to letter), with a floor so slim books still take a few words. EXAG 1.5 is what makes the model agree with the
 photographed first editions (Woosters, Rabbit Is Rich: ratio 1.00); those photo spines keep their own measured `sr`. Caliper, height and a little of the
 boards vary per book (seeded by id), so two 240-page Norton paperbacks don't come out identical.
@@ -14,11 +15,11 @@ boards vary per book (seeded by id), so two 240-page Norton paperbacks don't com
 import json, re, os, hashlib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
-EXAG, FLOOR, CAP = 1.5, 0.10, 0.5
+EXAG, TAPER, FLOOR, CAP = 1.5, 70, 0.10, 0.32
 
 # format: (height mm, height jitter mm, caliper mm/page, boards mm)
 FMT = {
-    'mm':  (175, 3, 0.064, 0.6),   # mass-market paperback: short, thick pulp
+    'mm':  (175, 3, 0.056, 0.6),   # mass-market paperback: short (Pocket Lonesome Dove, 960 p., is ~53 mm thick)
     'pb':  (206, 6, 0.058, 0.8),   # trade paperback
     'pbb': (198, 2, 0.056, 0.8),   # UK B-format / Penguin-size paperback
     'hc':  (238, 5, 0.062, 3.4),   # full-size hardback
@@ -61,7 +62,10 @@ def size(b):
     pages = b.get('pages') or PAGES.get(b['id']) or 240
     ht = h + hj * rnd(b['id'], 'h')
     thick = pages * cal * (1 + 0.09 * rnd(b['id'], 'c')) + boards * (1 + 0.2 * rnd(b['id'], 'b'))
-    sr = min(CAP, max(FLOOR, EXAG * thick / ht))
+    # widen slim books so they can be lettered, but let the widening fade out with thickness, so a brick
+    # keeps its real proportions (Ian, 20 Dec 2026: a flat 1.5x made Lonesome Dove nearly a cube)
+    exag = 1 + (EXAG - 1) * max(0.0, 1 - thick / TAPER)
+    sr = min(CAP, max(FLOOR, exag * thick / ht))
     return round(ht), round(sr, 3)
 
 
