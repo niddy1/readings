@@ -18,14 +18,24 @@ A book with no `spine` falls back to the page's generated coloured spine. Every 
 
 There are three kinds of spine file in `books/`:
 
-- `<name>-spine.jpg` with a short name (`aoi`, `woosters`, ...): real photographs. Leave these alone. Exceptions: the photos of Aunts Aren't Gentlemen, Ficciones and The Stone Diaries were crooked, so on 20 Dec 2026 Ian asked for them to be redrawn; they now use designed `-spine-b` files (last block of `rest.py`, same widths as the photos) and `aunts-spine.jpg`, `fic-spine.jpg`, `st-spine.jpg` are unused.
+- `<name>-spine.jpg` with a short name (`aoi`, `woosters`, ...): real photographs. Leave these alone. Exceptions: the photos of Aunts Aren't Gentlemen, Ficciones and The Stone Diaries were crooked, so on 20 Dec 2026 Ian asked for them to be redrawn; they now use designed `-spine-b` files (last block of `rest.py`) and `aunts-spine.jpg`, `fic-spine.jpg`, `st-spine.jpg` are unused.
 - `<id>-spine-b.jpg`: 81 designed spines, made in November 2026 by the scripts in `spinegen/`. These are what `index.html` uses for those books.
 - Ian replaced the covers of Demon Copperhead, Summer Lightning and The Shipping News and asked for designed spines to match, and for Football's spine to be redone. Their old spine files (`dc-spine.jpg`, `sl-spine.jpg`, `ship-spine.jpg`, `football-spine.jpg`) are still in `books/` but unused.
 - `<id>-spine.jpg` with a numeric id (8 files): an earlier generated attempt from `tools/`. No longer referenced by `index.html`. `tools/` is superseded by `spinegen/`.
 
 ### How the `-spine-b` images are made
 
-They are original designs matched to each cover's colours, type and feel, not copies of the real editions' spines. Each is 1100px tall; width is `1100 * sr`. For books that had no `sr`, it was set from page count: `0.105 + 0.00021 * pages`, clamped to 0.115–0.25.
+They are original designs matched to each cover's colours, type and feel, not copies of the real editions' spines. Each is 1100px tall; width is `1100 * sr`.
+
+### Book sizes (Dec 2026)
+
+Ian noticed The Overstory (502 p.) stood shorter than, and barely wider than, Mr Mulliner Speaking (232 p.): heights were random per title and widths came from a squashed formula (`0.105 + 0.00021 * pages`, capped at 0.25). Now `spinegen/sizes.py` gives every book a physical size and writes it into `DATA`:
+
+- `ht`: height in mm, from the format of the edition the spine shows (`BOOK` table: `mm` mass-market ~175, `pbb` UK/Penguin paperback ~198, `pb` trade paperback ~206, `hcs` small Overlook/Everyman hardback ~194, `old` 1920s-70s first editions with bulky paper ~192, `hc` full hardback ~238, `tiny` Here Is New York). The page draws books `ht * 1.1` px tall (`h0` in the script; books without `ht`, e.g. fresh from the book drop, keep the old guess).
+- `sr`: from pages × paper caliper + boards, ×1.5 (the factor at which the model matches the photographed first editions), floor 0.10 so slim books keep legible lettering, cap 0.5 (Lonesome Dove). Caliper, height and boards are jittered per book (seeded by id) so equal page counts don't give identical books.
+- Photographed spines (`<name>-spine.jpg`) keep their own measured `sr` (they are the real copies) but get an `ht`.
+- `eng.py` and `first8.py` take each spine's width from `sr` in `DATA` (`width_for(id)`), so re-render after running sizes. Lonesome Dove's hand design sets its title across in two lines when the spine is that wide.
+- For a new book: add its id and format to `BOOK` in `sizes.py`, then `python3 spinegen/sizes.py && python3 spinegen/rest.py <id>`.
 
 - `spinegen/lib.py`: text rendering, and `finish()`, which adds paper grain, spine-curve lighting, paperback creases and edge wear, then saves the JPEG. Wear is randomised per book (seeded by id) so no two spines share a pattern; do not add any shading that is identical on every book.
 - `spinegen/eng.py`: layout engine. A spine is a background plus a top-to-bottom list of items (vertical text, horizontal text, cover crop, rule, gap, flex spacer). Text shrinks automatically to fit.
@@ -52,7 +62,7 @@ Needs Python 3 with Pillow, NumPy and OpenCV (`pip install pillow numpy opencv-p
 
 1. Put the cover at `books/<id>-cover.jpg` (or upload it through edit mode, below). If added by hand, shrink it to at most 900px tall first, and when replacing an existing cover file change the `?v=` suffix on its `cover` path in `index.html` so browsers fetch the new one.
 2. Add a spec to `spinegen/rest.py` (copy a similar book) and run `python3 spinegen/rest.py <id>`.
-3. In `index.html`, set the book's `spine` to `books/<id>-spine-b.jpg` and `sr` to the image's width ÷ height.
+3. In `index.html`, set the book's `spine` to `books/<id>-spine-b.jpg` (`sr` and `ht` come from `sizes.py`, run before rendering; see "Book sizes").
 
 ## Edit mode (changing a cover from the page)
 

@@ -93,6 +93,16 @@ class Fn:
     def __init__(s, fn, h): s.fn = fn; s.h = h
 
 
+import json as _json, re as _re
+_D = _json.loads(_re.search(r'const DATA = (\{.*?\});\s*$', open(REPO + 'index.html', encoding='utf8').read(), _re.M).group(1))
+SR = {b['id']: b['sr'] for y in _D for b in _D[y] if b.get('sr')}
+
+
+def width_for(id):
+    """spine width in px at H tall, from the book's sr in index.html (set by sizes.py)"""
+    return int(round(H * SR[str(id)]))
+
+
 def sr_for(pages):
     return max(0.115, min(0.25, 0.105 + 0.00021 * (pages or 240)))
 
@@ -141,7 +151,7 @@ def cloth(a, rng, amt=7):
 
 def build(spec, out=None):
     cover = B + spec.get('cover', f"{spec['id']}-cover.jpg")
-    W = spec.get('W') or int(round(H * sr_for(spec.get('pages'))))
+    W = spec.get('W') or (width_for(spec['id']) if str(spec['id']) in SR else int(round(H * sr_for(spec.get('pages')))))
     seed = spec.get('seed', sum(map(ord, str(spec['id']))))
     rng = np.random.default_rng(seed)
     a = make_bg(W, spec['bg'], cover, rng)

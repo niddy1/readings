@@ -13,7 +13,7 @@ def poly(d, pts, **kw):
 
 # ---------------------------------------------------------------- Uncle Fred
 def uncle_fred():
-    W = 165
+    W = width_for('13707721')  # was 165
     im = canvas(W, (243, 239, 221))
     d = ImageDraw.Draw(im)
     grey = (54, 56, 55)
@@ -75,7 +75,7 @@ def uncle_fred():
 
 # ---------------------------------------------------------------- Middlesex
 def middlesex():
-    W = 242
+    W = width_for('2187')  # was 242
     rng = np.random.default_rng(5)
     im = canvas(W, (17, 17, 16))
     # smoke
@@ -186,7 +186,7 @@ def handwrite(text, hgt, rng, weight=1.0, gap=0.2, slant=0.08, xs=1.0):
 
 
 def goldfinch():
-    W = 264
+    W = width_for('17333223')  # was 264
     rng = np.random.default_rng(8)
     h, w = H * S, W * S
     # wrapped-paper white with soft washes
@@ -266,7 +266,7 @@ def planet(d_, stripes, rng, ring=None):
 
 
 def hitchhiker():
-    W = 154
+    W = width_for('11')  # was 154
     rng = np.random.default_rng(42)
     h, w = H * S, W * S
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
@@ -333,7 +333,7 @@ def hitchhiker():
 
 # ---------------------------------------------------------------- Overstory
 def overstory():
-    W = 231
+    W = width_for('40180098')  # was 231
     rng = np.random.default_rng(3)
     cov = cv2.imread(B + '40180098-cover.jpg')
     ch, cw = cov.shape[:2]
@@ -385,7 +385,7 @@ def blob(w, h, circles, r_smooth=0):
 
 
 def white_noise():
-    W = 187
+    W = width_for('28251250')  # was 187
     rng = np.random.default_rng(77)
     h, w = H * S, W * S
     orange, cream, lite, line = (241, 84, 22), (236, 229, 216), (252, 150, 56), (122, 36, 4)
@@ -445,7 +445,7 @@ def white_noise():
 
 # ---------------------------------------------------------------- Lonesome Dove
 def lonesome_dove():
-    W = 275
+    W = width_for('256008')  # was 275
     rng = np.random.default_rng(9)
     h, w = H * S, W * S
     yy = np.mgrid[0:h, 0:w][0].astype(np.float32) / h
@@ -471,27 +471,46 @@ def lonesome_dove():
         cnv.alpha_composite(colorize(hl.point(lambda v: int(v * 0.45)), (235, 230, 250)))
         return cnv
     # author across the head
-    a1 = western('LARRY', 56, 0.78)
-    a2 = western('McMURTRY', 56, 0.74)
+    k = min(1.6, W / 275)  # the design was drawn at 275px wide; grow the lettering with the brick
+    a1 = western('LARRY', 56 * k, 0.78)
+    a2 = western('McMURTRY', 56 * k, 0.74)
     for a_ in (a1, a2):
         if a_.width > (W - 6) * S:
             pass
     a2 = a2.resize((int((W - 14) * S), a2.height), Image.LANCZOS) if a2.width > (W - 14) * S else a2
-    put(im, a1, W / 2, 62)
-    put(im, a2, W / 2, 122)
-    d.line([(26 * S, 165 * S), ((W - 26) * S, 165 * S)], fill=dk + (255,), width=int(1.5 * S))
-    d.line([(26 * S, 170 * S), ((W - 26) * S, 170 * S)], fill=dk + (255,), width=S // 2 + 1)
+    put(im, a1, W / 2, 40 + 22 * k)
+    put(im, a2, W / 2, 40 + 82 * k)
+    yr = 40 + 125 * k
+    d.line([(26 * S, yr * S), ((W - 26) * S, yr * S)], fill=dk + (255,), width=int(1.5 * S))
+    d.line([(26 * S, (yr + 5) * S), ((W - 26) * S, (yr + 5) * S)], fill=dk + (255,), width=S // 2 + 1)
     # title down the spine
-    t = western('LONESOME DOVE', 110, 0.64, track=0.012)
-    put(im, rot(t), W / 2, 190 + t.width / S / 2)
-    yb = 190 + t.width / S
+    if W < 400:
+        t = western('LONESOME DOVE', 110 * k, 0.64, track=0.012)
+        room_t = 1100 - (yr + 25) - 60 - 230  # leave the vignette at least 230px
+        if t.width / S > room_t:
+            t = western('LONESOME DOVE', 110 * k * room_t / (t.width / S), 0.64, track=0.012)
+        put(im, rot(t), W / 2, yr + 25 + t.width / S / 2)
+        yb = yr + 25 + t.width / S
+    else:  # a 960-page brick is wide enough to set the title across, stacked
+        y = yr + 30
+        fit = (W - 40) * S / western('LONESOME', 150, 0.64, track=0.012).width
+        for word in ('LONESOME', 'DOVE'):
+            t = western(word, 150 * fit, 0.64, track=0.012)
+            put(im, t, W / 2, y + t.height / S / 2); y += t.height / S - 18
+        yb = y + 10
     # the cover's prairie scene, as a framed vignette
     cov = Image.open(B + '256008-cover.jpg').convert('RGB')
     crop = cov.crop((104, 203, 292, 292))
     vw = (W - 30) * S
     vh = int(vw * crop.height / crop.width)
-    crop = crop.resize((vw, vh), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 60, 2))
-    yv = min(yb + 14, 1100 - 60 - vh / S)
+    room = (1100 - 60 - yb - 14) * S
+    if vh > room:  # keep the vignette under the title
+        vh = int(room)
+    full = int(vw * crop.height / crop.width)
+    crop = crop.resize((vw, full), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 60, 2))
+    if vh < full:  # a wider-than-tall slice of the scene, from its lower part (riders and wagon)
+        crop = crop.crop((0, full - vh, vw, full))
+    yv = min(yb + 14, 1100 - 60 - vh / S) if W < 400 else (yb + 1100 - 60 - vh / S) / 2  # centred in the room left on a brick
     im.paste(crop, (15 * S, int(yv * S)))
     d.rectangle([15 * S, int(yv * S), 15 * S + vw, int(yv * S) + vh], outline=dk + (255,), width=int(1.5 * S))
     m = text_mask('POCKET BOOKS', 'bonb', 13, track=0.18)
@@ -507,7 +526,7 @@ def organic(mask, r):
 
 
 def dalloway():
-    W = 143
+    W = width_for('14942')  # was 143
     rng = np.random.default_rng(14)
     h, w = H * S, W * S
     yellow, black, red = (246, 184, 18), (20, 19, 17), (196, 34, 40)

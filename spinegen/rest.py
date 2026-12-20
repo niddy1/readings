@@ -728,7 +728,7 @@ AAR = (222, 84, 70)
 add(720987, ('solid', (246, 243, 236)), [
     Gap(16), V([T('P.G.WODEHOUSE', 'dsc', 74, BLK, squeeze=0.82), T("AUNTS AREN'T GENTLEMEN", 'dsc', 48, AAR, squeeze=0.8)], gap=10),
     Flex(), Hh([T('BARRIE', 'ter', 22, BLK, bold=0.5), T('&', 'ter', 22, BLK, bold=0.5), T('JENKINS', 'ter', 22, BLK, bold=0.5)], gap=2),
-    Gap(16)], cover='aunts-cover.jpg', W=165, fin=dict(PBO, creases=2, crease_strength=.3))
+    Gap(16)], cover='aunts-cover.jpg', fin=dict(PBO, creases=2, crease_strength=.3))
 
 # Ficciones: Weidenfeld & Nicolson jacket: mustard head, aged cream panel with the black grotesque title,
 # black foot with the publisher in gold.
@@ -736,7 +736,7 @@ FMU, FCR, FGO = (214, 172, 58), (230, 218, 190), (214, 180, 96)
 add(426504, ('bands', [(0, .14, FMU), (.14, .62, FCR), (.62, 1, (26, 24, 22))]), [
     Gap(150), V([T('FICCIONES', 'hcnb', 92, BLK, squeeze=0.85, rough=0.5), T('JORGE LUIS BORGES', 'herb', 30, BLK, track=0.08)], gap=12),
     Flex(), Hh([T('WEIDENFELD', 'herb', 15, FGO, track=0.08), T('&', 'herb', 15, FGO), T('NICOLSON', 'herb', 15, FGO, track=0.08)], gap=4),
-    Gap(30)], cover='fic-cover.jpg', W=154, under=[speckle(10)], fin=dict(PBO, creases=2, crease_strength=.35, wear=1.0))
+    Gap(30)], cover='fic-cover.jpg', under=[speckle(10)], fin=dict(PBO, creases=2, crease_strength=.35, wear=1.0))
 
 # The Stone Diaries: Viking hardback in purple cloth, the lettering stamped in pale silver.
 SDS = (206, 200, 220)
@@ -744,7 +744,7 @@ add(77554, ('solid', (50, 36, 70)), [
     Gap(90), Hh([T('THE', 'terb', 22, SDS, track=0.2)]), Gap(24),
     V([T('STONE DIARIES', 'terb', 66, SDS, track=0.04), T('CAROL SHIELDS', 'terb', 46, SDS, sc='terb', scs=0.78, track=0.06)], gap=14),
     Flex(), Hh([T('VIKING', 'herb', 15, SDS, track=0.16)]), Gap(26)],
-    cover='st-cover.jpg', W=198, cloth=8, fin=dict(CLOTH, hinge=True))
+    cover='st-cover.jpg', cloth=8, fin=dict(CLOTH, hinge=True))
 
 
 if __name__ == '__main__':
