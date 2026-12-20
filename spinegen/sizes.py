@@ -31,7 +31,7 @@ FMT = {
 # Each book as the spine on the shelf shows it (the edition of its cover/spine design), not always the
 # Goodreads edition. Pages missing on Goodreads are filled in from the edition.
 BOOK = {
-    '199698485': 'hc', '194802722': 'pb', '256008': 'mm', '5': 'hc', '58613424': 'hc', '38787': 'pb',
+    '199698485': 'hc', '194802722': 'pb', '256008': 'pb', '5': 'hc', '58613424': 'hc', '38787': 'pb',
     '40526': 'pbb', '374233': 'pb', '9850375': 'hcs', '56692': 'pb', '16241200': 'old', '166997': 'pb',
     '9858081': 'old', '192893': 'mm', '41081373': 'pbb', '34066798': 'hc', '9928818': 'hcs', '16390': 'hcs',
     '292408': 'pb', '58733693': 'hc', '10975': 'pb', '18029': 'hcs', '52845775': 'hc', '608287': 'pb',
@@ -50,6 +50,9 @@ BOOK = {
     '659388': 'pb',
 }
 PAGES = {'127918224': 282, '138758152': 228, '200700624': 256}
+# Measured copies (height mm, thickness mm) override the format model. Lonesome Dove is Ian's Simon & Schuster
+# 2010 anniversary trade paperback: 8 x 5.25 x 1.9 in, 864 p. (Goodreads lists a Pocket mass-market).
+MEASURED = {'256008': (203.2, 48.3)}
 
 
 def rnd(id, salt):
@@ -62,6 +65,8 @@ def size(b):
     pages = b.get('pages') or PAGES.get(b['id']) or 240
     ht = h + hj * rnd(b['id'], 'h')
     thick = pages * cal * (1 + 0.09 * rnd(b['id'], 'c')) + boards * (1 + 0.2 * rnd(b['id'], 'b'))
+    if b['id'] in MEASURED:
+        ht, thick = MEASURED[b['id']]
     # widen slim books so they can be lettered, but let the widening fade out with thickness, so a brick
     # keeps its real proportions (Ian, 20 Dec 2026: a flat 1.5x made Lonesome Dove nearly a cube)
     exag = 1 + (EXAG - 1) * max(0.0, 1 - thick / TAPER)
