@@ -50,8 +50,8 @@ BOOK = {
     '659388': 'pb',
 }
 PAGES = {'127918224': 282, '138758152': 228, '200700624': 256}
-# Measured copies (height mm, thickness mm) override the format model. Lonesome Dove is Ian's Simon & Schuster
-# 2010 anniversary trade paperback: 8 x 5.25 x 1.9 in, 864 p. (Goodreads lists a Pocket mass-market).
+# Measured copies (height mm, thickness mm) override the format model. Lonesome Dove: a trade paperback's
+# 8 x 1.9 in, so the longest book on the shelves stands with the trade paperbacks (Ian, 20 Dec 2026).
 MEASURED = {'256008': (203.2, 48.3)}
 
 

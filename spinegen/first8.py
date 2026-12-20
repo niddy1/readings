@@ -513,7 +513,7 @@ def lonesome_dove():
     yv = min(yb + 14, 1100 - 60 - vh / S) if W < 400 else (yb + 1100 - 60 - vh / S) / 2  # centred in the room left on a brick
     im.paste(crop, (15 * S, int(yv * S)))
     d.rectangle([15 * S, int(yv * S), 15 * S + vw, int(yv * S) + vh], outline=dk + (255,), width=int(1.5 * S))
-    m = text_mask('SIMON & SCHUSTER', 'bonb', 13, track=0.14)
+    m = text_mask('POCKET BOOKS', 'bonb', 13, track=0.18)
     put(im, colorize(m, dk), W / 2, 1066)
     return finish(im, 71, gloss=0.16, creases=7, wear=0.8, paper=(238, 232, 214), crease_strength=0.6, fade=0.05, matte=0.03, warm=0.006, out=outp('256008'))
 
