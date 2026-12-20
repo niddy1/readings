@@ -18,7 +18,7 @@ A book with no `spine` falls back to the page's generated coloured spine. Every 
 
 There are three kinds of spine file in `books/`:
 
-- `<name>-spine.jpg` with a short name (`aoi`, `woosters`, ...): real photographs. Leave these alone.
+- `<name>-spine.jpg` with a short name (`aoi`, `woosters`, ...): real photographs. Leave these alone. Exceptions: the photos of Aunts Aren't Gentlemen, Ficciones and The Stone Diaries were crooked, so on 20 Dec 2026 Ian asked for them to be redrawn; they now use designed `-spine-b` files (last block of `rest.py`, same widths as the photos) and `aunts-spine.jpg`, `fic-spine.jpg`, `st-spine.jpg` are unused.
 - `<id>-spine-b.jpg`: 81 designed spines, made in November 2026 by the scripts in `spinegen/`. These are what `index.html` uses for those books.
 - Ian replaced the covers of Demon Copperhead, Summer Lightning and The Shipping News and asked for designed spines to match, and for Football's spine to be redone. Their old spine files (`dc-spine.jpg`, `sl-spine.jpg`, `ship-spine.jpg`, `football-spine.jpg`) are still in `books/` but unused.
 - `<id>-spine.jpg` with a numeric id (8 files): an earlier generated attempt from `tools/`. No longer referenced by `index.html`. `tools/` is superseded by `spinegen/`.
